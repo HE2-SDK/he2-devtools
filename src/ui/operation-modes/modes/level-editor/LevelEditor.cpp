@@ -33,6 +33,7 @@ namespace ui::operation_modes::modes::level_editor {
 		AddBehavior<GroundContextMenuBehavior>();
 		AddBehavior<DebugCommentsVisualBehavior>();
 		AddBehavior<DragDropPlacementBehavior>();
+		AddBehavior<SelectionColliderBehavior>();
 
 		auto* gameManager = GameManager::GetInstance();
 
