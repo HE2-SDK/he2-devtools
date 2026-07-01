@@ -53,7 +53,7 @@ namespace ui::operation_modes::modes::level_editor {
 
 			if (ImGui::IsItemDeactivatedAfterEdit())
 				Dispatch(StopChangingParametersAction{});
-		}
+			}
 	}
 
 	PanelTraits ObjectDataInspector::GetPanelTraits() const

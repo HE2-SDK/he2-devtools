@@ -84,6 +84,9 @@ namespace ui::operation_modes::modes::level_editor {
 
 			context.UpdatePaths();
 			Dispatch(PathsUpdatedAction{});
+
+			for (auto* obj : selection)
+				GetContext().RespawnActiveObject(obj);
 			break;
 		}
 		case SelectionBehavior<Context>::SelectionChangedAction::id: {
