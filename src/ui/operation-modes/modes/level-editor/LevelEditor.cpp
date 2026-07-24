@@ -140,6 +140,7 @@ namespace ui::operation_modes::modes::level_editor {
 				clones.push_back(clone);
 			}
 			GetBehavior<SelectionBehavior<Context>>()->Select(clones);
+			Dispatch(SceneChangedAction{});
 			break;
 		}
 		}
