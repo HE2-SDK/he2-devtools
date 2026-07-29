@@ -20,6 +20,13 @@ struct RflDragDropData {
 	const void* obj;
 };
 
+struct RflClipboard {
+    const he2sdk::ucsl::GameInterface::RflSystem::RflClass* rflClass{};
+    std::vector<uint8_t> data;
+};
+
+static RflClipboard rflClipboard;
+
 class ReflectionEditorBuilder {
 	static inline const char* currentMemberName{};
 	static inline const he2sdk::ucsl::GameInterface::RflSystem::RflClass* currentRflClass{};
@@ -252,6 +259,18 @@ public:
 			}
 			if (ImGui::Selectable("Open in memory viewer"))
 				new (Desktop::instance->GetAllocator()) MemoryViewer{ Desktop::instance->GetAllocator(), obj.value, rflClass->GetSize() };
+			if (ImGui::Selectable("Copy values")) {
+				rflClipboard.rflClass = rflClass;
+
+				rflClipboard.data.resize(rflClass->GetSize());
+				std::memcpy(rflClipboard.data.data(), obj.value, rflClass->GetSize());
+			}
+			if (rflClipboard.rflClass == rflClass && rflClipboard.data.size() == rflClass->GetSize()) {
+				if (ImGui::Selectable("Paste values")) {
+					std::memcpy(obj.value, rflClipboard.data.data(), rflClass->GetSize());
+					edited = true;
+				}
+			}
 			ImGui::EndPopup();
 		}
 		
@@ -306,6 +325,18 @@ public:
 			}
 			if (ImGui::Selectable("Open in memory viewer"))
 				new (Desktop::instance->GetAllocator()) MemoryViewer{ Desktop::instance->GetAllocator(), obj.value, rflClass->GetSize() };
+			if (ImGui::Selectable("Copy values")) {
+				rflClipboard.rflClass = rflClass;
+
+				rflClipboard.data.resize(rflClass->GetSize());
+				std::memcpy(rflClipboard.data.data(), obj.value, rflClass->GetSize());
+			}
+			if (rflClipboard.rflClass == rflClass && rflClipboard.data.size() == rflClass->GetSize()) {
+				if (ImGui::Selectable("Paste values")) {
+					std::memcpy(obj.value, rflClipboard.data.data(), rflClass->GetSize());
+					edited = true;
+				}
+			}
 			ImGui::EndPopup();
 		}
 
