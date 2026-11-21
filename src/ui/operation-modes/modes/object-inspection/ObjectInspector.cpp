@@ -54,6 +54,7 @@ typedef std::tuple<
 #include "component-inspectors/GOCPhysicalAnimation.h"
 #include "component-inspectors/GOCPointLight.h"
 #include "component-inspectors/GOCVibration.h"
+#include "component-inspectors/GOCCharacterIk.h"
 #include "component-inspectors/GOCHsm2.h"
 #include "component-inspectors/GOCBossActionSelect.h"
 #include "component-inspectors/GOCBossMoveableRange.h"
@@ -92,6 +93,7 @@ typedef std::tuple<
 	hh::pba::GOCPhysicalAnimationBullet,
 	hh::gfx::GOCPointLight,
 	hh::game::GOCVibration,
+	hh::anim::GOCCharacterIkPxd,
 	app_cmn::fsm::GOCHsm2,
 	app::game::GOCBossActionSelect,
 	app::game::GOCBossMoveableRange,
