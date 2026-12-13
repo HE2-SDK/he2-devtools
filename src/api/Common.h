@@ -1,5 +1,4 @@
 #pragma once
-#include <ucsl-reflection/traversals/traversal.h>
 #include <ucsl-reflection/providers/rflclass.h>
 #include <rip/util/memory.h>
 #include <rip/util/object-id-guids.h>

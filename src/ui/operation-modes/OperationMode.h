@@ -50,10 +50,10 @@ public:
 template<typename Context>
 class BehaviorTraitsImpl {
 protected:
-	typename Context& context;
+	Context& context;
 
 public:
-	BehaviorTraitsImpl(typename Context& context) : context{ context } {}
+	BehaviorTraitsImpl(Context& context) : context{ context } {}
 };
 
 template<typename _Context>

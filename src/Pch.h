@@ -44,3 +44,7 @@
 #undef max
 #undef min
 #undef VOID
+
+namespace Eigen {
+	using AlignedVector3f = AlignedVector3<float>;
+}

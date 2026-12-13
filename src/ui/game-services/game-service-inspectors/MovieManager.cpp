@@ -33,7 +33,7 @@ void RenderGameServiceInspector(hh::fmv::MovieManager& service)
     if(ImGui::TreeNode("Movies")){
         for (auto& x : service.movies) {
             char buffer[512];
-            snprintf(buffer, sizeof(buffer), "%s##%zx", x->moviePlayer->usmFilePath, (size_t)*x);
+            snprintf(buffer, sizeof(buffer), "%s##%zx", x->moviePlayer->usmFilePath.c_str(), (size_t)*x);
             if (ImGui::TreeNode(buffer)) {
                 auto* movPly = x->moviePlayer;
                 Viewer("Filepath", movPly->usmFilePath);

@@ -30,7 +30,7 @@ public:
 				if (auto* player = static_cast<app::player::Player*>(hh::fnd::MessageManager::GetInstance()->GetMessengerByHandle(levelInfo->GetPlayerObject(0))))
 					if (auto* playerKine = player->GetComponent<app::player::GOCPlayerKinematicParams>())
 						if (ImGui::Selectable("Teleport player"))
-							playerKine->SetPosition({ pickedLocation.x(), pickedLocation.y(), pickedLocation.z(), 0.0f });
+							playerKine->SetPosition({ pickedLocation.x(), pickedLocation.y(), pickedLocation.z() });
 			ImGui::EndPopup();
 		};
 #endif

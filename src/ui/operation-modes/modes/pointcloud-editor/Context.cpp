@@ -38,11 +38,11 @@ namespace ui::operation_modes::modes::pointcloud_editor {
 		if (pcType == app::gfx::ResPointcloudModel::GetTypeInfo()) {
 			if (auto* terrainGround = hh::game::GameManager::GetInstance()->GetGameObject("TerrainGround")) {
 				char name[0x80];
-				snprintf(name, sizeof(name), "%s.%p", instance.name, resource);
+				snprintf(name, sizeof(name), "%s.%p", instance.name, &*resource);
 				if (auto* gocVisualModel = terrainGround->GetComponent<hh::gfx::GOCVisualModel>(name_hash(name)))
 					gocVisualModel->SetLocalTransform(transform);
 				else {
-					snprintf(name, sizeof(name), "%s.%p", instance.resourceName, resource);
+					snprintf(name, sizeof(name), "%s.%p", instance.resourceName, &*resource);
 					if (auto* gocVisualModel = terrainGround->GetComponent<hh::gfx::GOCVisualModel>(name_hash(name)))
 						gocVisualModel->SetLocalTransform(transform);
 				}

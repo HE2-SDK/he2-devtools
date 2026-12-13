@@ -26,6 +26,10 @@ static bool Editor(const char* label, Eigen::Matrix<T, Rows, Cols, Options, MaxR
 	return edited;
 }
 
+inline bool Editor(const char* label, Eigen::AlignedVector3<float>& v) {
+	return Editor(label, v.coeffs());
+}
+
 template<typename T, int Dim, int Mode>
 static bool Editor(const char* label, Eigen::Transform<T, Dim, Mode>& mat) {
 	return Editor(label, mat.matrix());

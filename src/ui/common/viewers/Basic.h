@@ -39,6 +39,10 @@ static void Viewer(const char* label, const Eigen::Matrix<T, Rows, 1, Options, M
 	ImGui::Text(label);
 }
 
+inline void Viewer(const char* label, const Eigen::AlignedVector3<float>& v) {
+	Viewer(label, v.coeffs());
+}
+
 void Viewer(const char* label, bool obj);
 void Viewer(const char* label, const char* str);
 void Viewer(const char* label, const csl::ut::String& str);
