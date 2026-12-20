@@ -170,7 +170,7 @@ template<> struct SelectionTransformationBehaviorTraits<ui::operation_modes::mod
 
 template<> struct ScreenSpaceManipulationBehaviorTraits<ui::operation_modes::modes::surfride_editor::Context> : BehaviorTraitsImpl<ui::operation_modes::modes::surfride_editor::Context> {
 	Eigen::AlignedVector3f ImGuiToSelectionSpace(const ImVec2 vec) {
-		auto res = ImGuiCoordsToNDC(vec);
+		auto res = ImGuiAbsoluteCoordsToNDC(vec);
 
 		return { res.x(), res.y(), 0.0f };
 	}

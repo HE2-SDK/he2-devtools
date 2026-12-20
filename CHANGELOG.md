@@ -1,3 +1,43 @@
+# v0.2.7
+* Objects can now be drag&drop placed in the level editor.
+* Objects can now be drag&drop cloned in the level editor by holding the CTRL button.
+* Added a feature for unparenting objects in the level editor, this is done by dragging the parented object onto its parent.
+* Added a feature for exporting all gedit layers in the level editor.
+* .pcmodel editor now updates the terrain live.
+* Reflection editor now allows filtering.
+* Made it possible to copy and paste transforms in the level editor.
+* Made it possible to add layers to scenes in the SurfRide editor.
+* Fixed the gizmo in Dvscene Editor being broken.
+* Fixed the gizmo and selection box being offset when in windowed mode with an offset window.
+* Teleporting the player while the game is paused now performs a single step so the player actually teleports.
+* Improved .effdb editor with reverse engineered fields.
+* Improved .cemt editor.
+* Improved .vib editor.
+* Now uses aligned SIMD for 3D vectors.
+* UI now scales properly when the game is resized.
+* Refactored the ASM editor.
+
+## Sonic Forces
+* Improved scene editor.
+
+## Sonic Frontiers
+* Added GOCCharacterIk inspector.
+* Added GOCHsm2 inspector.
+* Added GOCBossActionSelect inspector.
+* Added GOCBossMoveableRange inspector.
+* Added GOCHealth inspector.
+* Added GOCHitStop inspector.
+* Added GOCHeightFieldCollider inspector.
+* Added EffectManager inspector.
+* Added GOCMeshCollider debug rendering.
+* Added NavMesh debug rendering.
+
+## Shadow Generations
+* Added GOCPlayerBlackBoard inspector.
+* Added GOCHeightFieldCollider inspector.
+* Added memory inspector.
+
+
 # v0.2.5
 * Level Editor: Added a setting to choose whether selecting a chunk reloads it in editor mode (#28 & #37).
 

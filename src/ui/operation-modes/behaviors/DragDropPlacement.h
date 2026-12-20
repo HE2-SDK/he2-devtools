@@ -33,7 +33,7 @@ class DragDropPlacementBehavior : public OperationModeBehavior {
 		if (auto* camera = cameraSrv->GetTopComponent(0)) {
 			Eigen::Projective3f inverseCameraMatrix =
 				camera->viewportData.GetInverseViewMatrix() * camera->viewportData.projMatrix.inverse();
-			Ray3f ray = ScreenPosToWorldRay(ImGui::GetMousePos(), inverseCameraMatrix);
+			Ray3f ray = NDCPosToWorldRay(ImGuiAbsoluteCoordsToNDC(ImGui::GetMousePos()), inverseCameraMatrix);
 
 			if (auto* physWorld = gameManager->GetService<hh::physics::PhysicsWorld>()) {
 				csl::ut::MoveArray<hh::physics::PhysicsQueryResult> results{ hh::fnd::MemoryRouter::GetTempAllocator() };

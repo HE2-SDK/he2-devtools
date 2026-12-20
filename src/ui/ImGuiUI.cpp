@@ -283,12 +283,11 @@ void ImGuiUI::RebuildFonts() {
 
 	auto* font = io.Fonts->AddFontFromMemoryCompressedTTF((void*)inter_compressed_data, inter_compressed_size, fontSize, &fontConfig);
 	RegisterIconGlyphs(font);
+	io.Fonts->Build();
+	AddIconTextures();
 
-	if (imguiInited) {
-		io.Fonts->Build();
-		AddIconTextures();
+	if (imguiInited)
 		ImGui_ImplDX11_InvalidateDeviceObjects();
-	}
 }
 
 unsigned int ImGuiUI::GetId() const {

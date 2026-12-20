@@ -80,8 +80,8 @@ public:
 		auto mouseScreenEndAbs = ImGui::GetMousePos();
 		auto mouseScreenMinAbs = ImVec2(std::min(mouseScreenStartAbs.x, mouseScreenEndAbs.x), std::min(mouseScreenStartAbs.y, mouseScreenEndAbs.y));
 		auto mouseScreenMaxAbs = ImVec2(std::max(mouseScreenStartAbs.x, mouseScreenEndAbs.x), std::max(mouseScreenStartAbs.y, mouseScreenEndAbs.y));
-		auto mouseMin = (mouseScreenMinAbs - ImGui::GetWindowContentRegionMin() - ImGui::GetWindowPos()) / zoom;
-		auto mouseMax = (mouseScreenMaxAbs - ImGui::GetWindowContentRegionMin() - ImGui::GetWindowPos()) / zoom;
+		auto mouseMin = ImGuiAbsoluteCoordsToImGuiClient(mouseScreenMinAbs) / zoom;
+		auto mouseMax = ImGuiAbsoluteCoordsToImGuiClient(mouseScreenMaxAbs) / zoom;
 
 		if (operationMode.BeginOverlayWindow()) {
 			ImGui::GetWindowDrawList()->AddRectFilled(mouseScreenStartAbs, mouseScreenEndAbs, 0x40FFFFFF);
@@ -99,7 +99,7 @@ public:
 	void HandleClickSelect(ImGuiMouseButton button) {
 		auto* zoomBehavior = operationMode.GetBehavior<ZoomBehavior>();
 		auto zoom = zoomBehavior == nullptr ? 1.0f : zoomBehavior->zoomLevel;
-		auto mousePos = (ImGui::GetMousePos() - ImGui::GetWindowContentRegionMin() - ImGui::GetWindowPos()) / zoom;
+		auto mousePos = ImGuiAbsoluteCoordsToImGuiClient(ImGui::GetMousePos()) / zoom;
 
 		if (ImGui::IsKeyDown(ImGuiKey_LeftAlt) || ImGui::IsKeyDown(ImGuiKey_RightAlt)) {
 			this->intermediateResults.clear();

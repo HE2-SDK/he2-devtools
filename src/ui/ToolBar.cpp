@@ -10,6 +10,7 @@
 #include "resources/ResourceBrowser.h"
 #include "game-services/GameServiceInspector.h"
 #include "core-services/MemoryInspector.h"
+#include "tools/RflComparer.h"
 #include <ui/common/viewers/Basic.h>
 
 #ifdef DEVTOOLS_TARGET_SDK_wars
@@ -99,6 +100,8 @@ void ToolBar::Render() {
 #endif
 			if (ImGui::MenuItem("NeedleFxSceneData Tester V2") && ImGui::FindWindowByName("NeedleFxSceneData testing tool V2") == nullptr)
 				new (Desktop::instance->GetAllocator()) NeedleFxSceneDataTesterV2(Desktop::instance->GetAllocator());
+			if (ImGui::MenuItem("RFL Comparer"))
+				new (Desktop::instance->GetAllocator()) RflComparer(Desktop::instance->GetAllocator());
 			if (ImGui::MenuItem("Export HSON template")) {
 				IGFD::FileDialogConfig cfg{};
 				cfg.path = GlobalSettings::defaultFileDialogDirectory;
