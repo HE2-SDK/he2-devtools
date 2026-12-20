@@ -22,12 +22,17 @@ struct RflDragDropData {
 
 class ReflectionEditorBuilder {
 	static inline const char* currentMemberName{};
+	static inline const he2sdk::ucsl::GameInterface::RflSystem::RflClass* currentRflClass{};
 
 	template<typename T> static float rfl_step(const range_value_t<T>& rangeValue) { return std::fmaxf(rflMinFloatStep, static_cast<float>(rangeValue)); }
 	template<> float rfl_step<RangeVector2>(const range_value_t<RangeVector2>& rangeValue) { return rfl_step<RangeFloat>(rangeValue.x); }
 	template<> float rfl_step<RangeVector3>(const range_value_t<RangeVector3>& rangeValue) { return rfl_step<RangeFloat>(rangeValue.x); }
 	template<> float rfl_step<RangeVector4>(const range_value_t<RangeVector4>& rangeValue) { return rfl_step<RangeFloat>(rangeValue.x); }
 
+
+	static bool FilterActive() { return filter != nullptr && filter->IsActive(); }
+	static bool Matches(const he2sdk::ucsl::GameInterface::RflSystem::RflClass* rflClass) { for (auto& member : rflClass->GetMembers()) if (Matches(member)) return true; return false; }
+	static bool Matches(const he2sdk::ucsl::GameInterface::RflSystem::RflClassMember& member) { auto* memberClass = static_cast<const he2sdk::ucsl::GameInterface::RflSystem::RflClass*>(member.GetClass()); return !FilterActive() || filter->PassFilter(member.GetName()) || memberClass != nullptr && Matches(memberClass); }
 
 	template<typename T, bool allowSliders = true>
 	static bool InputRflScalar(T& obj, const range_t<T>* range) {
@@ -59,6 +64,7 @@ class ReflectionEditorBuilder {
 	}
 
 public:
+	static inline const ImGuiTextFilter* filter{};
 	static inline bool defaultOpen{};
 
 	template<typename F>
@@ -194,13 +200,18 @@ public:
 	}
 
 	static bool Field(auto& obj, const auto& refl, auto f) {
+		if (currentRflClass != nullptr)
+			for (auto& member : currentRflClass->GetMembers())
+				if (!strcmp(member.GetName(), refl.get_name()) && !Matches(member))
+					return false;
+
 		return NameScope(refl.get_name(), [&]() { return f(obj); });
 	}
 
 	static bool Structure(auto& obj, auto f) {
 		ImGui::PushID(obj.value);
 		bool edited{};
-		bool isOpen{ ImGui::TreeNodeEx(currentMemberName, defaultOpen ? ImGuiTreeNodeFlags_DefaultOpen : ImGuiTreeNodeFlags_None) };
+		bool isOpen{ ImGui::TreeNodeEx(currentMemberName, defaultOpen || FilterActive() ? ImGuiTreeNodeFlags_DefaultOpen : ImGuiTreeNodeFlags_None) };
 		const auto* rflClass = (const he2sdk::ucsl::GameInterface::RflSystem::RflClass*)obj.refl.rflClass;
 
 		if (ImGui::BeginDragDropSource()) {
@@ -236,7 +247,10 @@ public:
 		
 		if (isOpen) {
 			ImGui::PushItemWidth(ImGui::GetContentRegionAvail().x * 0.5f);
+			auto* savedRflClass = currentRflClass;
+			currentRflClass = rflClass;
 			edited = f(obj);
+			currentRflClass = savedRflClass;
 			ImGui::PopItemWidth();
 			ImGui::TreePop();
 		}
@@ -247,7 +261,7 @@ public:
 	static bool Structure(auto& obj, const auto& orig, auto f) {
 		ImGui::PushID(obj.value);
 		bool edited{};
-		bool isOpen{ ImGui::TreeNodeEx(currentMemberName, defaultOpen ? ImGuiTreeNodeFlags_DefaultOpen : ImGuiTreeNodeFlags_None) };
+		bool isOpen{ ImGui::TreeNodeEx(currentMemberName, defaultOpen || FilterActive() ? ImGuiTreeNodeFlags_DefaultOpen : ImGuiTreeNodeFlags_None) };
 		const auto* rflClass = (const he2sdk::ucsl::GameInterface::RflSystem::RflClass*)obj.refl.rflClass;
 
 		if (ImGui::BeginDragDropSource()) {
@@ -287,7 +301,10 @@ public:
 
 		if (isOpen) {
 			ImGui::PushItemWidth(ImGui::GetContentRegionAvail().x * 0.5f);
+			auto* savedRflClass = currentRflClass;
+			currentRflClass = rflClass;
 			edited = f(obj);
+			currentRflClass = savedRflClass;
 			ImGui::PopItemWidth();
 			ImGui::TreePop();
 		}
@@ -345,8 +362,9 @@ public:
 	}
 
 public:
-	static bool process_root(const char* label, accessors::ValueAccessor auto& obj, bool defaultOpen) {
+	static bool process_root(const char* label, accessors::ValueAccessor auto& obj, bool defaultOpen, const ImGuiTextFilter* filter) {
 		ReflectionEditorBuilder::defaultOpen = defaultOpen;
+		ReflectionEditorBuilder::filter = filter;
 		return ReflectionEditorBuilder::NameScope(label, [&]() { return process_type(obj); });
 	}
 };
@@ -424,8 +442,9 @@ public:
 	}
 
 public:
-	static bool process_root(const char* label, accessors::ValueAccessor auto& obj, accessors::ValueAccessor auto& orig, bool defaultOpen) {
+	static bool process_root(const char* label, accessors::ValueAccessor auto& obj, accessors::ValueAccessor auto& orig, bool defaultOpen, const ImGuiTextFilter* filter) {
 		ReflectionEditorBuilder::defaultOpen = defaultOpen;
+		ReflectionEditorBuilder::filter = filter;
 		return ReflectionEditorBuilder::NameScope(label, [&]() { return process_type(obj, std::make_optional(orig)); });
 	}
 };
@@ -561,21 +580,21 @@ public:
 //	}
 //};
 
-bool ReflectionEditor(const char* label, void* reflectionData, const hh::fnd::RflClass* rflClass, bool defaultOpen) {
+bool ReflectionEditor(const char* label, void* reflectionData, const hh::fnd::RflClass* rflClass, bool defaultOpen, const ImGuiTextFilter* filter) {
 	ImGui::BeginGroup();
 	ucsl::reflection::providers::rflclass<he2sdk::ucsl::GameInterface>::RootType refl{ rflClass };
 	ucsl::reflection::accessors::binary<he2sdk::ucsl::GameInterface>::ValueAccessor<decltype(refl)> acc{ reflectionData, refl };
-	bool edited = RenderStaticReflectionEditor::process_root(label, acc, defaultOpen);
+	bool edited = RenderStaticReflectionEditor::process_root(label, acc, defaultOpen, filter);
 	ImGui::EndGroup();
 	return edited;
 }
 
-bool ResettableReflectionEditor(const char* label, void* reflectionData, const void* originalReflectionData, const hh::fnd::RflClass* rflClass) {
+bool ResettableReflectionEditor(const char* label, void* reflectionData, const void* originalReflectionData, const hh::fnd::RflClass* rflClass, const ImGuiTextFilter* filter) {
 	ImGui::BeginGroup();
 	ucsl::reflection::providers::rflclass<he2sdk::ucsl::GameInterface>::RootType refl{ rflClass };
 	ucsl::reflection::accessors::binary<he2sdk::ucsl::GameInterface>::ValueAccessor<decltype(refl)> acc{ reflectionData, refl };
 	ucsl::reflection::accessors::binary<he2sdk::ucsl::GameInterface>::ValueAccessor<decltype(refl)> origAcc{ originalReflectionData, refl };
-	bool edited = RenderResettableReflectionEditor::process_root(label, acc, origAcc, false);
+	bool edited = RenderResettableReflectionEditor::process_root(label, acc, origAcc, false, filter);
 	ImGui::EndGroup();
 	return edited;
 }
