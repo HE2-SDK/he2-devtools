@@ -18,6 +18,7 @@ target_sources(${DEVTOOLS_TARGET}
         debug-rendering/renderables/Bones.cpp
         debug-rendering/renderables/PhysicalAnimation.cpp
         debug-rendering/renderables/Light.cpp
+        debug-rendering/renderables/NavMesh.cpp
         debug-rendering/visuals/AabbTree.cpp
         debug-rendering/visuals/Geometry.cpp
         debug-rendering/visuals/KdTree.cpp
@@ -46,14 +47,15 @@ target_sources(${DEVTOOLS_TARGET}
         ui/common/inputs/Basic.cpp
         ui/common/overlays/Tag.cpp
         ui/common/icons.cpp
+        ui/common/Reorderable.cpp
         ui/common/StandaloneWindow.cpp
         ui/common/stb_image.cpp
         ui/common/Textures.cpp
         ui/common/Theme.cpp
         ui/common/Translations.cpp
         ui/Context.cpp
+        ui/ImGuiUI.cpp
         ui/input/Input.cpp
-        ui/input/${DEVTOOLS_TARGET_SDK}/Input.cpp
         ui/Action.cpp
         ui/Component.cpp
         ui/Desktop.cpp
@@ -92,6 +94,7 @@ target_sources(${DEVTOOLS_TARGET}
         debug-rendering/renderables/Bones.h
         debug-rendering/renderables/PhysicalAnimation.h
         debug-rendering/renderables/Light.h
+        debug-rendering/renderables/NavMesh.h
         debug-rendering/visuals/AabbTree.h
         debug-rendering/visuals/Geometry.h
         debug-rendering/visuals/KdTree.h
@@ -128,6 +131,7 @@ target_sources(${DEVTOOLS_TARGET}
         ui/common/overlays/Tag.h
         ui/common/icons.h
         ui/common/NodeEditor.h
+        ui/common/Reorderable.h
         ui/common/StandaloneWindow.h
         ui/common/stb_image.h
         ui/common/Textures.h
@@ -135,6 +139,7 @@ target_sources(${DEVTOOLS_TARGET}
         ui/common/Translations.h
         ui/common/TreeView.h
         ui/Context.h
+        ui/ImGuiUI.h
         ui/input/Input.h
         ui/Action.h
         ui/Component.h
@@ -284,6 +289,12 @@ if(${DEVTOOLS_TARGET_SDK} STREQUAL "rangers")
         GOCPlayerCollider
         GOCPointLight
         GOCVibration
+        GOCCharacterIk
+        GOCHsm2
+        GOCBossActionSelect
+        GOCBossMoveableRange
+        GOCHealth
+        GOCHitStop
     )
     set(DEVTOOLS_FEATURE_RESOURCE_INSPECTORS
         ResObjectWorldEditor
@@ -326,6 +337,7 @@ if(${DEVTOOLS_TARGET_SDK} STREQUAL "rangers")
         EventPlayer
         MovieManager
         SoundManagerCri
+        EffectManager
     )
 endif()
 
@@ -334,7 +346,7 @@ if(${DEVTOOLS_TARGET_SDK} STREQUAL "miller")
     set(DEVTOOLS_FEATURE_LEVEL_EDITOR ON)
     set(DEVTOOLS_FEATURE_FXCOL_EDITOR OFF)
     set(DEVTOOLS_FEATURE_SVCOL_EDITOR ON)
-    set(DEVTOOLS_FEATURE_PCMODEL_EDITOR OFF)
+    set(DEVTOOLS_FEATURE_PCMODEL_EDITOR ON)
     set(DEVTOOLS_FEATURE_PCRT_EDITOR OFF)
     set(DEVTOOLS_FEATURE_SURFRIDE_EDITOR ON)
     set(DEVTOOLS_FEATURE_ASM_EDITOR ON)
@@ -370,6 +382,7 @@ if(${DEVTOOLS_TARGET_SDK} STREQUAL "miller")
         GOCSound
         GOCParticleLocator
         GOCPlayerKinematicParams
+        GOCPlayerBlackboard
     )
     set(DEVTOOLS_FEATURE_RESOURCE_INSPECTORS
         ResObjectWorldEditor
@@ -379,6 +392,7 @@ if(${DEVTOOLS_TARGET_SDK} STREQUAL "miller")
         ResParticleLocationEditor
     )
     set(DEVTOOLS_FEATURE_CORE_SERVICE_INSPECTORS
+        MemoryInspector
         GraphicsContextInspector
         RenderManagerInspector
     )
@@ -602,12 +616,14 @@ if(${DEVTOOLS_FEATURE_ASM_EDITOR})
             ui/operation-modes/modes/asm-editor/NodeEditor.cpp
             ui/operation-modes/modes/asm-editor/BlendTreeEditor.cpp
             ui/operation-modes/modes/asm-editor/ASMEditor.cpp
+            ui/operation-modes/modes/asm-editor/ASMInterface.cpp
             ui/operation-modes/modes/object-inspection/component-inspectors/GOCAnimator.cpp
         PRIVATE FILE_SET HEADERS FILES
             ui/operation-modes/modes/asm-editor/Context.h
             ui/operation-modes/modes/asm-editor/NodeEditor.h
             ui/operation-modes/modes/asm-editor/BlendTreeEditor.h
             ui/operation-modes/modes/asm-editor/ASMEditor.h
+            ui/operation-modes/modes/asm-editor/ASMInterface.h
             ui/operation-modes/modes/object-inspection/component-inspectors/GOCAnimator.h
     )
 endif()
@@ -716,10 +732,15 @@ if(${DEVTOOLS_FEATURE_SCENE_EDITOR})
             ui/operation-modes/modes/scene-editor/SceneEditor.cpp
             ui/operation-modes/modes/scene-editor/SceneSettings.cpp
             ui/operation-modes/modes/scene-editor/Timeline.cpp
+            ui/operation-modes/modes/scene-editor/SceneNodeGraph.cpp
+            ui/operation-modes/modes/scene-editor/SceneNodeInspector.cpp
         PRIVATE FILE_SET HEADERS FILES
             ui/operation-modes/modes/scene-editor/Context.h
             ui/operation-modes/modes/scene-editor/SceneEditor.h
             ui/operation-modes/modes/scene-editor/SceneSettings.h
             ui/operation-modes/modes/scene-editor/Timeline.h
+            ui/operation-modes/modes/scene-editor/SceneNodeGraph.h
+            ui/operation-modes/modes/scene-editor/SceneNodeInspector.h
+            ui/operation-modes/modes/scene-editor/Behaviors.h
         )
 endif()

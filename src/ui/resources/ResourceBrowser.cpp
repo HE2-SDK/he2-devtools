@@ -22,7 +22,10 @@
 #include <utilities/ResourceTypes.h>
 #include <ucsl-reflection/reflections/resources/object-world/v2.h>
 #include <ucsl-reflection/reflections/resources/object-world/v3.h>
-#include <rip/binary/containers/binary-file/v2.h>
+#include <ucsl-reflection/providers/simplerfl.h>
+#include <ucsl-reflection/accessors/binary.h>
+#include <rip/models/binary-file/v2.h>
+#include <rip/serialization/binary.h>
 
 using namespace hh::fnd;
 
@@ -331,6 +334,25 @@ void ResourceBrowser::ShowExportResourceDialog(hh::fnd::ManagedResource* resourc
 	ImGuiFileDialog::Instance()->OpenDialog("ResourceExportDialog", "Choose File", extbuf, cfg);
 }
 
+struct ExportResourcesDialogData {
+	hh::fnd::ManagedResource** resources;
+	size_t count;
+};
+
+void ResourceBrowser::ShowExportResourceDialog(hh::fnd::ManagedResource** resources, size_t count) {
+	auto* data = new (hh::fnd::GetTempAllocator()) ExportResourcesDialogData{};
+
+	data->resources = new (hh::fnd::GetTempAllocator()) hh::fnd::ManagedResource*[count];
+	memcpy(data->resources, resources, sizeof(hh::fnd::ManagedResource*) * count);
+	data->count = count;
+
+	IGFD::FileDialogConfig cfg{};
+	cfg.path = GlobalSettings::defaultFileDialogDirectory;
+	cfg.flags = ImGuiFileDialogFlags_Modal | ImGuiFileDialogFlags_ConfirmOverwrite;
+	cfg.userDatas = data;
+	ImGuiFileDialog::Instance()->OpenDialog("ResourcesExportDialog", "Choose Folder", nullptr, cfg);
+}
+
 void ResourceBrowser::RenderLoadNewResourceDialog() {
 #ifndef DEVTOOLS_TARGET_SDK_wars
 	if (loadNewDialog.Display("ResourceLoadNewDialog", ImGuiWindowFlags_NoCollapse, ImVec2(800, 500))) {
@@ -384,16 +406,45 @@ void ResourceBrowser::RenderExportDialog() {
 		}
 		ImGuiFileDialog::Instance()->Close();
 	}
+
+	if (ImGuiFileDialog::Instance()->Display("ResourcesExportDialog", ImGuiWindowFlags_NoCollapse, ImVec2(800, 500))) {
+		if (ImGuiFileDialog::Instance()->IsOk()) {
+			ExportResourcesDialogData* data = static_cast<ExportResourcesDialogData*>(ImGuiFileDialog::Instance()->GetUserDatas());
+			std::string folderPath = ImGuiFileDialog::Instance()->GetCurrentPath();
+
+			for (size_t x = 0; x < data->count; x++) {
+				auto* res = data->resources[x];
+
+				// The manual path creation might not always work out.
+				std::string filePath = folderPath + "//" + res->GetName() + "." + GetExtensionByTypeInfo(&res->GetClass());
+				std::wstring wFilePath(filePath.begin(), filePath.end());
+
+				ExportResource(wFilePath.c_str(), res);
+			}
+
+			hh::fnd::GetTempAllocator()->Free(data->resources);
+			hh::fnd::GetTempAllocator()->Free(data);
+		}
+		ImGuiFileDialog::Instance()->Close();
+	}
 }
 
 void ResourceBrowser::ExportResource(const wchar_t* filePath, ManagedResource* resource) {
 	if (&resource->GetClass() == hh::game::ResObjectWorld::GetTypeInfo()) {
-		std::ofstream ofs{ filePath, std::ios::trunc | std::ios::binary };
-		rip::binary::containers::binary_file::v2::BinaryFileSerializer<size_t> serializer{ ofs };
 #ifdef DEVTOOLS_TARGET_SDK_wars
-		serializer.serialize<he2sdk::ucsl::GameInterface>(*(ucsl::resources::object_world::v2::ObjectWorldData<he2sdk::ucsl::GameInterface::AllocatorSystem>*)static_cast<hh::game::ResObjectWorld*>(resource)->binaryData);
+		ucsl::reflection::providers::simplerfl<he2sdk::ucsl::GameInterface>::RootType<ucsl::resources::object_world::v2::reflections::ObjectWorldData<he2sdk::ucsl::GameInterface::AllocatorSystem>> refl{};
 #else
-		serializer.serialize<he2sdk::ucsl::GameInterface>(*(ucsl::resources::object_world::v3::ObjectWorldData<he2sdk::ucsl::GameInterface::AllocatorSystem>*)static_cast<hh::game::ResObjectWorld*>(resource)->binaryData);
+		ucsl::reflection::providers::simplerfl<he2sdk::ucsl::GameInterface>::RootType<ucsl::resources::object_world::v3::reflections::ObjectWorldData<he2sdk::ucsl::GameInterface::AllocatorSystem>> refl{};
 #endif
+
+		ucsl::reflection::accessors::binary<he2sdk::ucsl::GameInterface>::ValueConstAccessor<decltype(refl)> acc{ static_cast<hh::game::ResObjectWorld*>(resource)->binaryData, refl };
+
+		rip::models::BinaryFileV2<decltype(refl), he2sdk::ucsl::GameInterface::AllocatorSystem> model{ rip::binary::serializeBinaryToAllocatorSystemBuffer<he2sdk::ucsl::GameInterface::AllocatorSystem, size_t>(acc) };
+
+		std::ofstream ofs{ filePath, std::ios::trunc | std::ios::binary };
+		rip::binary::fast_ostream fos{ ofs };
+		rip::binary::binary_ostream<rip::binary::fast_ostream, size_t> bos{ fos };
+
+		rip::serialization::binary<decltype(model)>::save(bos, model);
 	}
 }

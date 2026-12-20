@@ -12,7 +12,7 @@ namespace ui::operation_modes::modes::fxcol_editor {
 		static ucsl::resources::fxcol::v1::KdTreeLeafData* GetBoundingVolumeOfShape(ucsl::resources::fxcol::v1::ShapeData* collisionShape);
 		void AddBoundingVolume();
 		void RemoveBoundingVolume(ucsl::resources::fxcol::v1::KdTreeLeafData* boundingVolume);
-		ucsl::resources::fxcol::v1::ShapeData* AddCollisionShape(ucsl::resources::fxcol::v1::KdTreeLeafData* boundingVolume, const Eigen::Vector3f& position);
+		ucsl::resources::fxcol::v1::ShapeData* AddCollisionShape(ucsl::resources::fxcol::v1::KdTreeLeafData* boundingVolume, const Eigen::AlignedVector3f& position);
 		void RemoveCollisionShape(ucsl::resources::fxcol::v1::ShapeData* collisionShape);
 
 		void RecalculateBoundingVolume(ucsl::resources::fxcol::v1::KdTreeLeafData* boundingVolume);

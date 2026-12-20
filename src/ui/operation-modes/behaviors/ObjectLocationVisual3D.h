@@ -71,14 +71,14 @@ public:
 		if (auto* gameManager = hh::game::GameManager::GetInstance())
 		if (auto* cameraMgr = gameManager->GetService<hh::game::CameraManager>())
 		if (auto* camera = cameraMgr->GetTopComponent(0)) {
-			Eigen::Vector3f cameraPos = camera->viewportData.GetInverseViewMatrix().translation();
+			Eigen::AlignedVector3f cameraPos = camera->viewportData.GetInverseViewMatrix().translation();
 
 			traits.ForInvisibleObjects([&](ObjectType object) {
 				if (idx++ >= renderLimit)
 					return;
 
 				auto transform = traits.GetWorldTransform(object);
-				Eigen::Vector3f position = transform.translation();
+				Eigen::AlignedVector3f position = transform.translation();
 
 				if ((position - cameraPos).norm() > renderDistance)
 					return;
@@ -97,14 +97,14 @@ public:
 		if (auto* gameManager = hh::game::GameManager::GetInstance())
 		if (auto* cameraMgr = gameManager->GetService<hh::game::CameraManager>())
 		if (auto* camera = cameraMgr->GetTopComponent(0)) {
-			Eigen::Vector3f cameraPos = camera->viewportData.GetInverseViewMatrix().translation();
+			Eigen::AlignedVector3f cameraPos = camera->viewportData.GetInverseViewMatrix().translation();
 
 			traits.ForAllObjects([&](ObjectType object) {
 				if (idx++ >= renderLimit)
 					return;
 			
 				auto transform = traits.GetWorldTransform(object);
-				Eigen::Vector3f position = transform.translation();
+				Eigen::AlignedVector3f position = transform.translation();
 
 				if ((position - cameraPos).norm() > renderDistance)
 					return;

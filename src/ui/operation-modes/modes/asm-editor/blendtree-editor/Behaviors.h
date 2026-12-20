@@ -91,10 +91,10 @@ namespace ui::operation_modes::modes::surfride_editor::texture_editor {
 
 				auto& crop = el.crop.GetCrop();
 
-				aabb.AddPoint(Eigen::Vector3f{ crop.left, crop.top, 0.0f });
-				aabb.AddPoint(Eigen::Vector3f{ crop.right, crop.top, 0.0f });
-				aabb.AddPoint(Eigen::Vector3f{ crop.right, crop.bottom, 0.0f });
-				aabb.AddPoint(Eigen::Vector3f{ crop.left, crop.bottom, 0.0f });
+				aabb.AddPoint(Eigen::AlignedVector3f{ crop.left, crop.top, 0.0f });
+				aabb.AddPoint(Eigen::AlignedVector3f{ crop.right, crop.top, 0.0f });
+				aabb.AddPoint(Eigen::AlignedVector3f{ crop.right, crop.bottom, 0.0f });
+				aabb.AddPoint(Eigen::AlignedVector3f{ crop.left, crop.bottom, 0.0f });
 
 				updated = true;
 			}
@@ -120,7 +120,7 @@ namespace ui::operation_modes::modes::surfride_editor::texture_editor {
 			auto width = crop.right - crop.left;
 			auto height = crop.bottom - crop.top;
 
-			Eigen::Vector3f newPos = transform * Eigen::Vector3f{ 0.0f, 0.0f, 0.0f };
+			Eigen::AlignedVector3f newPos = transform * Eigen::AlignedVector3f{ 0.0f, 0.0f, 0.0f };
 
 			crop.left = newPos.x();
 			crop.top = newPos.y();

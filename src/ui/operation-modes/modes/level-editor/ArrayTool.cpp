@@ -217,13 +217,13 @@ namespace ui::operation_modes::modes::level_editor {
 			RepeatDimension(replicationSettings.ellipsoid.polarAngle, EIGEN_PI, [&](float theta) {
 				RepeatDimension(replicationSettings.ellipsoid.radius, [&](float r) {
 					MaybeSpawnObject(pool, [&]() {
-						Eigen::Vector3f localPos{
+						Eigen::AlignedVector3f localPos{
 							replicationSettings.ellipsoid.scale.x() * r * sinf(theta) * cosf(psi),
 							replicationSettings.ellipsoid.scale.y() * r * cosf(theta),
 							replicationSettings.ellipsoid.scale.z() * r * sinf(theta) * sinf(psi),
 						};
 
-						return Eigen::Translation3f{ replicationSettings.ellipsoid.baseLocation + localPos } * (replicationSettings.ellipsoid.normalRotation ? Eigen::Quaternionf::FromTwoVectors(Eigen::Vector3f{ 0.0f, 1.0f, 0.0f }, localPos) : Eigen::Quaternionf::Identity());
+						return Eigen::Translation3f{ replicationSettings.ellipsoid.baseLocation + localPos } * (replicationSettings.ellipsoid.normalRotation ? Eigen::Quaternionf::FromTwoVectors(Eigen::AlignedVector3f{ 0.0f, 1.0f, 0.0f }, localPos) : Eigen::Quaternionf::Identity());
 					});
 				});
 			});
@@ -238,7 +238,7 @@ namespace ui::operation_modes::modes::level_editor {
 
 			for (auto& vertex : box.vertices) {
 				MaybeSpawnObject(pool, [&]() {
-					return Eigen::Translation3f{ vertex } * (replicationSettings.geodesicPolyhedron.normalRotation ? Eigen::Quaternionf::FromTwoVectors(Eigen::Vector3f{ 0.0f, 1.0f, 0.0f }, vertex - replicationSettings.geodesicPolyhedron.baseLocation) : Eigen::Quaternionf::Identity());
+					return Eigen::Translation3f{ vertex } * (replicationSettings.geodesicPolyhedron.normalRotation ? Eigen::Quaternionf::FromTwoVectors(Eigen::AlignedVector3f{ 0.0f, 1.0f, 0.0f }, vertex - replicationSettings.geodesicPolyhedron.baseLocation) : Eigen::Quaternionf::Identity());
 				});
 			}
 		});

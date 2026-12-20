@@ -1,14 +1,29 @@
 #include <ui/Context.h>
 #include <ui/SettingsManager.h>
 #include "Input.h"
-#include <ui/Viewport.h>
 
-bool ShouldCaptureKeyboardInputs() {
-	return Context::imguiInited && Context::visible && ImGui::GetIO().WantCaptureKeyboard;
+#ifdef DEVTOOLS_TARGET_SDK_wars
+HOOK(hh::hid::InputMapSettings*, __fastcall, BindMaps, 0x1401862B0, csl::fnd::IAllocator* allocator) {
+	auto* inputSettings = originalBindMaps(allocator);
+	AddDevToolsInputBindings(inputSettings);
+	return inputSettings;
 }
+#endif
+#ifdef DEVTOOLS_TARGET_SDK_rangers
+HOOK(void, __fastcall, BindMaps, 0x14025ED30, hh::game::GameManager* gameManager, hh::hid::InputMapSettings* inputSettings) {
+	originalBindMaps(gameManager, inputSettings);
+	AddDevToolsInputBindings(inputSettings);
+}
+#endif
+#ifdef DEVTOOLS_TARGET_SDK_miller
+HOOK(void, __fastcall, BindMaps, 0x140A2FEC0, hh::game::GameManager* gameManager, hh::hid::InputMapSettings* inputSettings) {
+	AddDevToolsInputBindings(inputSettings);
+	originalBindMaps(gameManager, inputSettings);
+}
+#endif
 
-bool ShouldCaptureMouseInputs() {
-    return (Context::imguiInited && Context::visible && ((!Context::passThroughMouse && !ImGui::IsMouseDragging(ImGuiMouseButton_Right)) || ImGui::GetIO().WantCaptureMouse));
+void InstallInputHooks() {
+	INSTALL_HOOK(BindMaps);
 }
 
 void AddDevToolsInputBindings(hh::hid::InputMapSettings* inputSettings) {
@@ -138,4 +153,10 @@ void AddDevToolsInputBindings(hh::hid::InputMapSettings* inputSettings) {
 	//inputSettings->BindAxisMapping("HHFreeCameraMoveHorizontal", 0x30006u, 1.0);
 
 	inputSettings->BindActionMapping("DevToolsPhotoMode", 0x10011u);
+}
+
+void ReloadInputSettings() {
+#ifdef DEVTOOLS_TARGET_SDK_rangers
+	hh::game::GameManager::GetInstance()->ReloadInputSettings(true);
+#endif
 }

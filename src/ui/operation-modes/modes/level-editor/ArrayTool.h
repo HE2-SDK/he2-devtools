@@ -140,7 +140,7 @@ namespace ui::operation_modes::modes::level_editor {
 				return;
 
 			Eigen::Affine3f transform = getTransform() * Eigen::Translation3f{ localPosition } * localRotation;
-			Eigen::Vector3f loc{ transform.translation() };
+			Eigen::AlignedVector3f loc{ transform.translation() };
 
 			if (snapToGround) {
 				auto* physWorld = hh::game::GameManager::GetInstance()->GetService<hh::physics::PhysicsWorld>();
@@ -149,7 +149,7 @@ namespace ui::operation_modes::modes::level_editor {
 
 				csl::ut::MoveArray<hh::physics::PhysicsQueryResult> results{ hh::fnd::MemoryRouter::GetTempAllocator() };
 
-				if (physWorld->RayCastAllHits(loc, loc + Eigen::Vector3f{ 0.0f, -1000.0f, 0.0f }, 0xFFFFFFFF, results)) {
+				if (physWorld->RayCastAllHits(loc, loc + Eigen::AlignedVector3f{ 0.0f, -1000.0f, 0.0f }, 0xFFFFFFFF, results)) {
 					for (auto& result : results) {
 						if (result.collider->filterCategory == 10) {
 							transform = Eigen::Translation3f{ result.hitLocation - loc } * transform;
