@@ -186,7 +186,7 @@ void ImGuiUI::Present(hh::needle::ImplDX11::DisplaySwapDeviceDX11* swapDevice) {
 	if (imguiInited && visible) {
 		bool wantCptMouse{ WantCaptureMouse() };
 
-		if (wantedToCaptureMouse != wantCptMouse)
+		//if (wantedToCaptureMouse != wantCptMouse)
 			ShowCursor(wantCptMouse);
 
 		wantedToCaptureMouse = wantCptMouse;

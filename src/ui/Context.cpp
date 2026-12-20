@@ -57,6 +57,7 @@ void Context::install_hooks() {
 	INSTALL_HOOK(GameApplication_Reset);
 	INSTALL_HOOK(GameApplication_Shutdown);
 	INSTALL_HOOK(Context_DisplaySwapDevice_Present);
+	InstallInputHooks();
 	ImGuiUI::InstallHooks();
 	devtools::debug_rendering::renderables::GOCVisualDebugDraws::InstallHooks();
 }

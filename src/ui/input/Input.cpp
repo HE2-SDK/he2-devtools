@@ -2,6 +2,30 @@
 #include <ui/SettingsManager.h>
 #include "Input.h"
 
+#ifdef DEVTOOLS_TARGET_SDK_wars
+HOOK(hh::hid::InputMapSettings*, __fastcall, BindMaps, 0x1401862B0, csl::fnd::IAllocator* allocator) {
+	auto* inputSettings = originalBindMaps(allocator);
+	AddDevToolsInputBindings(inputSettings);
+	return inputSettings;
+}
+#endif
+#ifdef DEVTOOLS_TARGET_SDK_rangers
+HOOK(void, __fastcall, BindMaps, 0x14025ED30, hh::game::GameManager* gameManager, hh::hid::InputMapSettings* inputSettings) {
+	originalBindMaps(gameManager, inputSettings);
+	AddDevToolsInputBindings(inputSettings);
+}
+#endif
+#ifdef DEVTOOLS_TARGET_SDK_miller
+HOOK(void, __fastcall, BindMaps, 0x140A2FEC0, hh::game::GameManager* gameManager, hh::hid::InputMapSettings* inputSettings) {
+	AddDevToolsInputBindings(inputSettings);
+	originalBindMaps(gameManager, inputSettings);
+}
+#endif
+
+void InstallInputHooks() {
+	INSTALL_HOOK(BindMaps);
+}
+
 void AddDevToolsInputBindings(hh::hid::InputMapSettings* inputSettings) {
 	//inputSettings->BindActionMapping("DmenuFastStep", 0x10000u);
 	//inputSettings->BindActionMapping("DmenuFastStep", 0x10004u);
