@@ -1,15 +1,6 @@
 #include <ui/Context.h>
 #include <ui/SettingsManager.h>
 #include "Input.h"
-#include <ui/Viewport.h>
-
-bool ShouldCaptureKeyboardInputs() {
-	return Context::imguiInited && Context::visible && ImGui::GetIO().WantCaptureKeyboard;
-}
-
-bool ShouldCaptureMouseInputs() {
-    return (Context::imguiInited && Context::visible && ((!Context::passThroughMouse && !ImGui::IsMouseDragging(ImGuiMouseButton_Right)) || ImGui::GetIO().WantCaptureMouse));
-}
 
 void AddDevToolsInputBindings(hh::hid::InputMapSettings* inputSettings) {
 	//inputSettings->BindActionMapping("DmenuFastStep", 0x10000u);
@@ -138,4 +129,10 @@ void AddDevToolsInputBindings(hh::hid::InputMapSettings* inputSettings) {
 	//inputSettings->BindAxisMapping("HHFreeCameraMoveHorizontal", 0x30006u, 1.0);
 
 	inputSettings->BindActionMapping("DevToolsPhotoMode", 0x10011u);
+}
+
+void ReloadInputSettings() {
+#ifdef DEVTOOLS_TARGET_SDK_rangers
+	hh::game::GameManager::GetInstance()->ReloadInputSettings(true);
+#endif
 }

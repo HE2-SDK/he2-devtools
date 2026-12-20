@@ -54,8 +54,8 @@ target_sources(${DEVTOOLS_TARGET}
         ui/common/Theme.cpp
         ui/common/Translations.cpp
         ui/Context.cpp
+        ui/ImGuiUI.cpp
         ui/input/Input.cpp
-        ui/input/${DEVTOOLS_TARGET_SDK}/Input.cpp
         ui/Action.cpp
         ui/Component.cpp
         ui/Desktop.cpp
@@ -139,6 +139,7 @@ target_sources(${DEVTOOLS_TARGET}
         ui/common/Translations.h
         ui/common/TreeView.h
         ui/Context.h
+        ui/ImGuiUI.h
         ui/input/Input.h
         ui/Action.h
         ui/Component.h
