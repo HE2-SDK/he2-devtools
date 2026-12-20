@@ -66,6 +66,7 @@ class ReflectionEditorBuilder {
 public:
 	static inline const ImGuiTextFilter* filter{};
 	static inline bool defaultOpen{};
+	static inline bool showAllFields{};
 
 	template<typename F>
 	static bool NameScope(const char* memberName, F f) {
@@ -200,12 +201,21 @@ public:
 	}
 
 	static bool Field(auto& obj, const auto& refl, auto f) {
-		if (currentRflClass != nullptr)
+		bool matchedField{};
+		if (!showAllFields && currentRflClass != nullptr)
 			for (auto& member : currentRflClass->GetMembers())
-				if (!strcmp(member.GetName(), refl.get_name()) && !Matches(member))
-					return false;
+				if (!strcmp(member.GetName(), refl.get_name())) {
+					if (!Matches(member))
+						return false;
+					matchedField = FilterActive() && filter->PassFilter(member.GetName());
+					break;
+				}
 
-		return NameScope(refl.get_name(), [&]() { return f(obj); });
+		bool previousShowAllFields = showAllFields;
+		showAllFields |= matchedField;
+		bool edited = NameScope(refl.get_name(), [&]() { return f(obj); });
+		showAllFields = previousShowAllFields;
+		return edited;
 	}
 
 	static bool Structure(auto& obj, auto f) {
