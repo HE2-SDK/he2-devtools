@@ -157,8 +157,9 @@ public:
 
 			auto selectionTransform = selTransform->GetSelectionTransform();
 
-			ImGuiIO& io = ImGui::GetIO();
-			ImGuizmo::SetRect(0, 0, io.DisplaySize.x, io.DisplaySize.y);
+			auto pos = ImGui::GetWindowContentRegionMin() + ImGui::GetWindowPos();
+			auto size = ImGui::GetWindowContentRegionMax() - ImGui::GetWindowContentRegionMin();
+			ImGuizmo::SetRect(pos.x, pos.y, size.x, size.y);
 
 			bool isUsing = ImGuizmo::IsUsing();
 			if (isUsing && !wasUsing && (ImGui::IsKeyDown(ImGuiKey_LeftCtrl) || ImGui::IsKeyDown(ImGuiKey_RightCtrl)))

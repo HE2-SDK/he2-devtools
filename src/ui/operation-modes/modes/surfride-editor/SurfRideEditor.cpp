@@ -136,8 +136,8 @@ namespace ui::operation_modes::modes::surfride_editor
 		}
 
 		if (updated) {
-			auto min = NDCCoordsToImGui({ aabb.min.x(), aabb.max.y() });
-			auto max = NDCCoordsToImGui({ aabb.max.x(), aabb.min.y() });
+			auto min = NDCCoordsToImGuiAbsolute({ aabb.min.x(), aabb.max.y() });
+			auto max = NDCCoordsToImGuiAbsolute({ aabb.max.x(), aabb.min.y() });
 
 			ImGui::GetWindowDrawList()->AddRect({ min.x, max.y }, { max.x, min.y }, IM_COL32(255, 0, 255, 255));
 

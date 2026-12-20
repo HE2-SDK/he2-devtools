@@ -25,20 +25,20 @@ csl::math::Transform Affine3fToTransform(const Eigen::Affine3f& affine) {
 	return { affine.translation(), Eigen::Quaternionf{ rotation }, scaling.diagonal() };
 }
 
-Ray3f ScreenPosToWorldRay(const Eigen::Vector2f& screenPos, const Eigen::Projective3f& inverseCameraMatrix)
+Ray3f NDCPosToWorldRay(const Eigen::Vector2f& screenPos, const Eigen::Projective3f& inverseCameraMatrix)
 {
 	Eigen::AlignedVector3f nearPoint{ (inverseCameraMatrix * Eigen::Vector4f{ screenPos.x(), screenPos.y(), 0.0f, 1.0f }).hnormalized() };
 	Eigen::AlignedVector3f farPoint{ (inverseCameraMatrix * Eigen::Vector4f{ screenPos.x(), screenPos.y(), 1.0f, 1.0f }).hnormalized() };
 
 	return { nearPoint, farPoint };
 }
+//
+//Ray3f ScreenPosToWorldRay(const ImVec2 screenPos, const Eigen::Projective3f& inverseCameraMatrix)
+//{
+//	return NDCPosToWorldRay(ImGuiCoordsToNDC(screenPos), inverseCameraMatrix);
+//}
 
-Ray3f ScreenPosToWorldRay(const ImVec2 screenPos, const Eigen::Projective3f& inverseCameraMatrix)
-{
-	return ScreenPosToWorldRay(ImGuiCoordsToNDC(screenPos), inverseCameraMatrix);
-}
-
-FrustumRays ScreenRectToFrustumRays(const Eigen::Vector2f& screenRect1, const Eigen::Vector2f& screenRect2, const Eigen::Projective3f& inverseCameraMatrix)
+FrustumRays NDCRectToFrustumRays(const Eigen::Vector2f& screenRect1, const Eigen::Vector2f& screenRect2, const Eigen::Projective3f& inverseCameraMatrix)
 {
 	Eigen::Vector2f botLeft{ std::fminf(screenRect1.x(), screenRect2.x()), std::fminf(screenRect1.y(), screenRect2.y()) };
 	Eigen::Vector2f topRight{ std::fmaxf(screenRect1.x(), screenRect2.x()), std::fmaxf(screenRect1.y(), screenRect2.y()) };
@@ -47,38 +47,62 @@ FrustumRays ScreenRectToFrustumRays(const Eigen::Vector2f& screenRect1, const Ei
 	Eigen::Vector2f topLeft{ botLeft.x(), topRight.y() };
 
 	return {
-		ScreenPosToWorldRay(topLeft, inverseCameraMatrix),
-		ScreenPosToWorldRay(topRight, inverseCameraMatrix),
-		ScreenPosToWorldRay(botRight, inverseCameraMatrix),
-		ScreenPosToWorldRay(botLeft, inverseCameraMatrix),
+		NDCPosToWorldRay(topLeft, inverseCameraMatrix),
+		NDCPosToWorldRay(topRight, inverseCameraMatrix),
+		NDCPosToWorldRay(botRight, inverseCameraMatrix),
+		NDCPosToWorldRay(botLeft, inverseCameraMatrix),
 	};
 }
 
-FrustumRays ScreenRectToFrustumRays(const ImVec2& screenRect1, const ImVec2& screenRect2, const Eigen::Projective3f& inverseCameraMatrix)
+//FrustumRays ScreenRectToFrustumRays(const ImVec2& screenRect1, const ImVec2& screenRect2, const Eigen::Projective3f& inverseCameraMatrix)
+//{
+//	return NDCRectToFrustumRays(ImGuiCoordsToNDC(screenRect1), ImGuiCoordsToNDC(screenRect2), inverseCameraMatrix);
+//}
+
+Frustum NDCRectToFrustum(const Eigen::Vector2f& screenRect1, const Eigen::Vector2f& screenRect2, const Eigen::Projective3f& inverseCameraMatrix)
 {
-	return ScreenRectToFrustumRays(ImGuiCoordsToNDC(screenRect1), ImGuiCoordsToNDC(screenRect2), inverseCameraMatrix);
+	return NDCRectToFrustumRays(screenRect1, screenRect2, inverseCameraMatrix);
 }
 
-Frustum ScreenRectToFrustum(const Eigen::Vector2f& screenRect1, const Eigen::Vector2f& screenRect2, const Eigen::Projective3f& inverseCameraMatrix)
+//Frustum ScreenRectToFrustum(const ImVec2& screenRect1, const ImVec2& screenRect2, const Eigen::Projective3f& inverseCameraMatrix)
+//{
+//	return NDCRectToFrustum(ImGuiCoordsToNDC(screenRect1), ImGuiCoordsToNDC(screenRect2), inverseCameraMatrix);
+//}
+
+ImVec2 ImGuiAbsoluteCoordsToImGuiClient(const ImVec2& coords)
 {
-	return ScreenRectToFrustumRays(screenRect1, screenRect2, inverseCameraMatrix);
+	auto pos = ImGui::GetWindowContentRegionMin() + ImGui::GetWindowPos();
+
+	return coords - pos;
 }
 
-Frustum ScreenRectToFrustum(const ImVec2& screenRect1, const ImVec2& screenRect2, const Eigen::Projective3f& inverseCameraMatrix)
+ImVec2 ImGuiClientCoordsToImGuiAbsolute(const ImVec2& coords)
 {
-	return ScreenRectToFrustum(ImGuiCoordsToNDC(screenRect1), ImGuiCoordsToNDC(screenRect2), inverseCameraMatrix);
+	auto pos = ImGui::GetWindowContentRegionMin() + ImGui::GetWindowPos();
+
+	return coords + pos;
 }
 
-Eigen::Vector2f ImGuiCoordsToNDC(const ImVec2& coords)
+Eigen::Vector2f ImGuiClientCoordsToNDC(const ImVec2& coords)
 {
-	auto& io = ImGui::GetIO();
+	auto size = ImGui::GetWindowContentRegionMax() - ImGui::GetWindowContentRegionMin();
 
-	return { 2 * coords.x / io.DisplaySize.x - 1, 1 - 2 * coords.y / io.DisplaySize.y };
+	return { 2 * coords.x / size.x - 1, 1 - 2 * coords.y / size.y };
 }
 
-ImVec2 NDCCoordsToImGui(const Eigen::Vector2f& coords)
+ImVec2 NDCCoordsToImGuiClient(const Eigen::Vector2f& coords)
 {
-	auto& io = ImGui::GetIO();
+	auto size = ImGui::GetWindowContentRegionMax() - ImGui::GetWindowContentRegionMin();
 
-	return { (coords.x() + 1.0f) * 0.5f * io.DisplaySize.x, (1.0f - coords.y()) * 0.5f * io.DisplaySize.y };
+	return { (coords.x() + 1.0f) * 0.5f * size.x, (1.0f - coords.y()) * 0.5f * size.y };
+}
+
+Eigen::Vector2f ImGuiAbsoluteCoordsToNDC(const ImVec2& coords)
+{
+	return ImGuiClientCoordsToNDC(ImGuiAbsoluteCoordsToImGuiClient(coords));
+}
+
+ImVec2 NDCCoordsToImGuiAbsolute(const Eigen::Vector2f& coords)
+{
+	return ImGuiClientCoordsToImGuiAbsolute(NDCCoordsToImGuiClient(coords));
 }
