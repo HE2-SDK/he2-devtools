@@ -88,10 +88,10 @@ template<> struct SelectionAabbBehaviorTraits<ui::operation_modes::modes::surfri
 
 			auto& crop = el.crop.GetCrop();
 
-			aabb.AddPoint(Eigen::Vector3f{ crop.left, crop.top, 0.0f });
-			aabb.AddPoint(Eigen::Vector3f{ crop.right, crop.top, 0.0f });
-			aabb.AddPoint(Eigen::Vector3f{ crop.right, crop.bottom, 0.0f });
-			aabb.AddPoint(Eigen::Vector3f{ crop.left, crop.bottom, 0.0f });
+			aabb.AddPoint(Eigen::AlignedVector3f{ crop.left, crop.top, 0.0f });
+			aabb.AddPoint(Eigen::AlignedVector3f{ crop.right, crop.top, 0.0f });
+			aabb.AddPoint(Eigen::AlignedVector3f{ crop.right, crop.bottom, 0.0f });
+			aabb.AddPoint(Eigen::AlignedVector3f{ crop.left, crop.bottom, 0.0f });
 
 			updated = true;
 		}
@@ -117,7 +117,7 @@ template<> struct SelectionTransformationBehaviorTraits<ui::operation_modes::mod
 		auto width = crop.right - crop.left;
 		auto height = crop.bottom - crop.top;
 
-		Eigen::Vector3f newPos = transform * Eigen::Vector3f{ 0.0f, 0.0f, 0.0f };
+		Eigen::AlignedVector3f newPos = transform * Eigen::AlignedVector3f{ 0.0f, 0.0f, 0.0f };
 
 		crop.left = newPos.x();
 		crop.top = newPos.y();
@@ -130,7 +130,7 @@ template<> struct SelectionTransformationBehaviorTraits<ui::operation_modes::mod
 
 template<> struct ScreenSpaceManipulationBehaviorTraits<ui::operation_modes::modes::surfride_editor::texture_editor::Context> : BehaviorTraitsImpl<ui::operation_modes::modes::surfride_editor::texture_editor::Context> {
 	using BehaviorTraitsImpl::BehaviorTraitsImpl;
-	Eigen::Vector3f ImGuiToSelectionSpace(const ImVec2 delta) { return Eigen::Vector3f{ delta.x / context.focusedTexture->GetTexture().width, delta.y / context.focusedTexture->GetTexture().height, 0.0f }; }
+	Eigen::AlignedVector3f ImGuiToSelectionSpace(const ImVec2 delta) { return Eigen::AlignedVector3f{ delta.x / context.focusedTexture->GetTexture().width, delta.y / context.focusedTexture->GetTexture().height, 0.0f }; }
 };
 
 template<> struct PlacementBehaviorTraits<ui::operation_modes::modes::surfride_editor::texture_editor::Context> : BehaviorTraitsImpl<ui::operation_modes::modes::surfride_editor::texture_editor::Context> {

@@ -179,7 +179,7 @@ namespace ui::operation_modes::modes::surfride_editor
 		if (ImGuiFileDialog::Instance()->Display("ResSurfRideProjectExportDialog", ImGuiWindowFlags_NoCollapse, ImVec2(800, 500))) {
 			if (ImGuiFileDialog::Instance()->IsOk()) {
 #ifdef DEVTOOLS_TARGET_SDK_wars
-				auto* exportData = static_cast<ucsl::resources::swif::v6::reflections::SRS_PROJECT*>(ImGuiFileDialog::Instance()->GetUserDatas());
+				auto* exportData = static_cast<ucsl::resources::swif::v5::reflections::SRS_PROJECT*>(ImGuiFileDialog::Instance()->GetUserDatas());
 				ucsl::reflection::providers::simplerfl<he2sdk::ucsl::GameInterface>::RootType<ucsl::resources::swif::v5::reflections::SRS_PROJECT> refl{};
 #else
 				auto* exportData = static_cast<ucsl::resources::swif::v6::reflections::SRS_PROJECT*>(ImGuiFileDialog::Instance()->GetUserDatas());

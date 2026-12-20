@@ -1,10 +1,10 @@
 #include "MathUtils.h"
 
-Eigen::Quaternionf EulerToQuat(const Eigen::Vector3f& vec) {
-	return Eigen::AngleAxisf(vec[1], Eigen::Vector3f::UnitY()) * Eigen::AngleAxisf(vec[0], Eigen::Vector3f::UnitX()) * Eigen::AngleAxisf(vec[2], Eigen::Vector3f::UnitZ());
+Eigen::Quaternionf EulerToQuat(const Eigen::AlignedVector3f& vec) {
+	return Eigen::AngleAxisf(vec[1], Eigen::AlignedVector3f::UnitY()) * Eigen::AngleAxisf(vec[0], Eigen::AlignedVector3f::UnitX()) * Eigen::AngleAxisf(vec[2], Eigen::AlignedVector3f::UnitZ());
 }
 
-Eigen::Vector3f MatrixToEuler(const Eigen::Matrix3f& mat) {
+Eigen::AlignedVector3f MatrixToEuler(const Eigen::Matrix3f& mat) {
 	auto absoluteEuler = mat.eulerAngles(1, 0, 2);
 
 	return { absoluteEuler[1], absoluteEuler[0], absoluteEuler[2] };
@@ -27,8 +27,8 @@ csl::math::Transform Affine3fToTransform(const Eigen::Affine3f& affine) {
 
 Ray3f ScreenPosToWorldRay(const Eigen::Vector2f& screenPos, const Eigen::Projective3f& inverseCameraMatrix)
 {
-	Eigen::Vector3f nearPoint{ (inverseCameraMatrix * Eigen::Vector4f{ screenPos.x(), screenPos.y(), 0.0f, 1.0f }).hnormalized() };
-	Eigen::Vector3f farPoint{ (inverseCameraMatrix * Eigen::Vector4f{ screenPos.x(), screenPos.y(), 1.0f, 1.0f }).hnormalized() };
+	Eigen::AlignedVector3f nearPoint{ (inverseCameraMatrix * Eigen::Vector4f{ screenPos.x(), screenPos.y(), 0.0f, 1.0f }).hnormalized() };
+	Eigen::AlignedVector3f farPoint{ (inverseCameraMatrix * Eigen::Vector4f{ screenPos.x(), screenPos.y(), 1.0f, 1.0f }).hnormalized() };
 
 	return { nearPoint, farPoint };
 }

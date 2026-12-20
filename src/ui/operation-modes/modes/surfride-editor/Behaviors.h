@@ -54,7 +54,7 @@ template<> struct MousePicking3DRecursiveRaycastBehaviorTraits<ui::operation_mod
 	}
 
 	void GetFrustumResultsForCast(SurfRide::Cast* cast, const Frustum& frustum, csl::ut::MoveArray<ui::operation_modes::modes::surfride_editor::SurfRideElement>& results) {
-		if (cast->transform->display && frustum.Test(cast->transform->transformationMatrix * context.GetPivotTranslation(cast) * Eigen::Vector3f::Zero()))
+		if (cast->transform->display && frustum.Test(cast->transform->transformationMatrix * context.GetPivotTranslation(cast) * Eigen::AlignedVector3f::Zero()))
 			results.push_back(*cast);
 
 		//if (cast->castData->GetType() == ucsl::resources::swif::swif_version::SRS_CASTNODE::Type::REFERENCE && static_cast<SurfRide::ReferenceCast*>(cast)->refLayer)
@@ -157,7 +157,7 @@ template<> struct SelectionTransformationBehaviorTraits<ui::operation_modes::mod
 		auto* parentCast = context.ResolveRuntimeCast(element)->parentCast;
 
 		Eigen::Projective3f parentSelectionSpaceTransform = parentCast == nullptr ? Eigen::Projective3f::Identity() : context.GetFullCastTransform(parentCast);
-		csl::math::Vector3 newPos = (parentSelectionSpaceTransform.inverse() * transform * Eigen::Vector3f::Zero().homogeneous()).hnormalized();
+		csl::math::Vector3 newPos = (parentSelectionSpaceTransform.inverse() * transform * Eigen::AlignedVector3f::Zero().homogeneous()).hnormalized();
 
 		if (layer.Is3D())
 			layer.transforms.transforms3d[castIndex].position = newPos;
@@ -169,7 +169,7 @@ template<> struct SelectionTransformationBehaviorTraits<ui::operation_modes::mod
 };
 
 template<> struct ScreenSpaceManipulationBehaviorTraits<ui::operation_modes::modes::surfride_editor::Context> : BehaviorTraitsImpl<ui::operation_modes::modes::surfride_editor::Context> {
-	Eigen::Vector3f ImGuiToSelectionSpace(const ImVec2 vec) {
+	Eigen::AlignedVector3f ImGuiToSelectionSpace(const ImVec2 vec) {
 		auto res = ImGuiCoordsToNDC(vec);
 
 		return { res.x(), res.y(), 0.0f };

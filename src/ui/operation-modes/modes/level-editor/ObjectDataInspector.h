@@ -4,7 +4,7 @@
 
 namespace ui::operation_modes::modes::level_editor {
     class ObjectDataInspector : public Panel<Context> {
-        Eigen::Vector3f distributeSpacing{ 0.0f, 0.0f, 0.0f };
+        Eigen::AlignedVector3f distributeSpacing{ 0.0f, 0.0f, 0.0f };
         bool alignX{}, alignY{}, alignZ{};
 
     public:
@@ -13,6 +13,6 @@ namespace ui::operation_modes::modes::level_editor {
         virtual void RenderPanel() override;
         virtual PanelTraits GetPanelTraits() const override;
         void Distribute();
-        void DistributeAlongBasis(const Eigen::Vector3f& basis, float spacing);
+        void DistributeAlongBasis(const Eigen::AlignedVector3f& basis, float spacing);
     };
 }

@@ -6,7 +6,7 @@
 namespace ui::operation_modes::modes::svcol_editor {
 	using namespace ucsl::resources::svcol::v1;
 
-	ucsl::resources::svcol::v1::ShapeData* Context::AddShape(const Eigen::Vector3f& position) {
+	ucsl::resources::svcol::v1::ShapeData* Context::AddShape(const Eigen::AlignedVector3f& position) {
 		auto& svColData = *resource->svColData;
 
 		resources::ManagedCArray<ShapeData, unsigned int> shapes{ resource, svColData.shapes, svColData.shapeCount };

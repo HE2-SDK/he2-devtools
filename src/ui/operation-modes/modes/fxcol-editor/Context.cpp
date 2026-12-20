@@ -55,7 +55,7 @@ namespace ui::operation_modes::modes::fxcol_editor {
 		kdTreeLeaves.remove(volumeIdx);
 	}
 
-	ShapeData* Context::AddCollisionShape(KdTreeLeafData* kdTreeLeaf, const Eigen::Vector3f& position) {
+	ShapeData* Context::AddCollisionShape(KdTreeLeafData* kdTreeLeaf, const Eigen::AlignedVector3f& position) {
 		auto* fxColManager = hh::game::GameManager::GetInstance()->GetService<app::gfx::FxColManager>();
 		auto* fxColData = fxColManager->resource->fxColData;
 

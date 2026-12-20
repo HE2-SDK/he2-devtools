@@ -88,9 +88,9 @@ bool Editor(const char* label, ucsl::colors::Color8<order>& color) {
 	return edited;
 }
 
-template<int Options>
-bool EulerEditor(const char* label, Eigen::Matrix<float, 3, 1, Options, 3, 1>& euler) {
-	Eigen::Vector3f deg{ euler * 180.0f / EIGEN_PI };
+template<typename T> requires (Eigen::MatrixBase<T>::RowsAtCompileTime == 3)
+bool EulerEditor(const char* label, Eigen::MatrixBase<T>& euler) {
+	Eigen::AlignedVector3f deg{ euler * 180.0f / EIGEN_PI };
 	bool edited = DragScalar(label, deg);
 
 	if (edited)

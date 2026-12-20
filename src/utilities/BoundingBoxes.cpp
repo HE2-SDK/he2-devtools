@@ -98,16 +98,16 @@ csl::geom::Aabb Union(const csl::geom::Aabb& one, const csl::geom::Aabb& other)
 csl::geom::Aabb CalcAabb(const csl::geom::Sphere& sphere)
 {
 	return {
-		sphere.position - sphere.radius * Eigen::Vector3f{ 1.0f, 1.0f, 1.0f },
-		sphere.position + sphere.radius * Eigen::Vector3f{ 1.0f, 1.0f, 1.0f },
+		sphere.position - sphere.radius * Eigen::AlignedVector3f{ 1.0f, 1.0f, 1.0f },
+		sphere.position + sphere.radius * Eigen::AlignedVector3f{ 1.0f, 1.0f, 1.0f },
 	};
 }
 
 csl::geom::Aabb CalcAabb(const csl::geom::Cylinder& cylinder)
 {
-	Eigen::Vector3f normal = (cylinder.segment.end - cylinder.segment.start).normalized();
-	Eigen::Vector3f dot{ normal.dot(Eigen::Vector3f::UnitX()), normal.dot(Eigen::Vector3f::UnitY()), normal.dot(Eigen::Vector3f::UnitZ()) };
-	Eigen::Vector3f delta = cylinder.radius * (Eigen::Vector3f{ 1.0f, 1.0f, 1.0f } - dot.cwiseSquare());
+	Eigen::AlignedVector3f normal = (cylinder.segment.end - cylinder.segment.start).normalized();
+	Eigen::AlignedVector3f dot{ normal.dot(Eigen::AlignedVector3f::UnitX()), normal.dot(Eigen::AlignedVector3f::UnitY()), normal.dot(Eigen::AlignedVector3f::UnitZ()) };
+	Eigen::AlignedVector3f delta = cylinder.radius * (Eigen::AlignedVector3f{ 1.0f, 1.0f, 1.0f } - dot.cwiseSquare());
 
 	csl::geom::Aabb startExtent{ cylinder.segment.start - delta, cylinder.segment.start + delta };
 	csl::geom::Aabb endExtent{ cylinder.segment.end - delta, cylinder.segment.end + delta };
@@ -128,7 +128,7 @@ csl::geom::Aabb CalcAabb(const csl::geom::Obb& obb)
 		obb.min + obb.extentX + obb.extentY + obb.extentZ,
 	};
 
-	csl::geom::Aabb res{ { INFINITY, INFINITY, INFINITY }, { -INFINITY, -INFINITY, -INFINITY } };
+	csl::geom::Aabb res{ { INFINITY, INFINITY, INFINITY },{ -INFINITY, -INFINITY, -INFINITY } };
 
 	for (size_t i = 0; i < 8; i++)
 		res.AddPoint(corners[i]);
@@ -148,8 +148,8 @@ csl::geom::Aabb CalcAabb(const hh::physics::GOCSphereCollider& coll) {
 	transform.fromPositionOrientationScale(tf.translation(), Eigen::Quaternionf::Identity(), scale.diagonal());
 
 	return {
-		transform * Eigen::Vector3f{ -coll.radius, -coll.radius, -coll.radius },
-		transform * Eigen::Vector3f{ coll.radius, coll.radius, coll.radius },
+		transform * Eigen::AlignedVector3f{ -coll.radius, -coll.radius, -coll.radius },
+		transform * Eigen::AlignedVector3f{ coll.radius, coll.radius, coll.radius },
 	};
 }
 

@@ -214,9 +214,9 @@ void Context::init_modules()
 	allocator = moduleAllocator;
 #endif
 #ifdef DEVTOOLS_TARGET_SDK_rangers
-	static hh::fnd::ThreadSafeTlsfHeapAllocator devtoolsAllocator{ "devtools" };
-	devtoolsAllocator.Setup(moduleAllocator, { 100 * 1024 * 1024, true });
-	allocator = &devtoolsAllocator;
+	auto* devtoolsAllocator = new (moduleAllocator) hh::fnd::ThreadSafeTlsfHeapAllocator{ "devtools" };
+	devtoolsAllocator->Setup(moduleAllocator, { 100 * 1024 * 1024, true });
+	allocator = devtoolsAllocator;
 #endif
 #ifdef DEVTOOLS_TARGET_SDK_miller
 	allocator = moduleAllocator;
@@ -238,13 +238,17 @@ void Context::init_modules()
 
 void Context::deinit_modules()
 {
-	modules.clear();
+	modules.~MoveArray();
 	resources::ManagedMemoryRegistry::Deinit();
 	Desktop::instance->~Desktop();
 	Desktop::instance->GetAllocator()->Free(Desktop::instance);
 	devtools::debug_rendering::DebugRenderingSystem::Deinit();
 #ifndef DEVTOOLS_TARGET_SDK_miller
 	ReloadManager::instance->GetAllocator()->Free(ReloadManager::instance);
+#endif
+#ifdef DEVTOOLS_TARGET_SDK_rangers
+	allocator->~IAllocator();
+	hh::fnd::MemoryRouter::GetModuleAllocator()->Free(allocator);
 #endif
 }
 

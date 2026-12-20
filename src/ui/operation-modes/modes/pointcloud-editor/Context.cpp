@@ -8,7 +8,7 @@
 namespace ui::operation_modes::modes::pointcloud_editor {
 	using namespace ucsl::resources::pointcloud::v2;
 
-	InstanceData* Context::AddInstance(const Eigen::Vector3f& position) {
+	InstanceData* Context::AddInstance(const Eigen::AlignedVector3f& position) {
 		auto& pointcloudData = *resource->pointcloudData;
 
 		resources::ManagedCArray<InstanceData, unsigned int> instances{ resource, pointcloudData.instances, pointcloudData.instanceCount };
