@@ -34,7 +34,7 @@ void RenderComponentInspector(hh::pba::GOCPhysicalAnimationBullet& component) {
 	Viewer("Is active", component.isActive);
 	Editor("Speed", component.speed);
 	Editor("Minimum bone weight", component.minimumBoneWeight);
-	Editor("dword1C0", component.dword1C0);
+	//Editor("dword1C0", component.dword1C0);
 	Editor("Position offset", component.positionOffset);
 	Editor("Wind velocity", component.windVelocity);
 	Editor("Air density", component.airDensity);
