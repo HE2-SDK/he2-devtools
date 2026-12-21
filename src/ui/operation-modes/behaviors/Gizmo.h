@@ -9,6 +9,7 @@ template<typename OpModeContext>
 class GizmoBehavior : public OperationModeBehavior {
     ImGuizmo::OPERATION gizmoOperation{ ImGuizmo::TRANSLATE };
     ImGuizmo::MODE gizmoMode{ ImGuizmo::LOCAL };
+    bool wasUsing{ false };
 
 public:
 	using ChangeCoordinateSystemAction = Action<ActionId::CHANGE_COORDINATE_SYSTEM>;
@@ -156,8 +157,14 @@ public:
 
 			auto selectionTransform = selTransform->GetSelectionTransform();
 
-			ImGuiIO& io = ImGui::GetIO();
-			ImGuizmo::SetRect(0, 0, io.DisplaySize.x, io.DisplaySize.y);
+			auto pos = ImGui::GetWindowContentRegionMin() + ImGui::GetWindowPos();
+			auto size = ImGui::GetWindowContentRegionMax() - ImGui::GetWindowContentRegionMin();
+			ImGuizmo::SetRect(pos.x, pos.y, size.x, size.y);
+
+			bool isUsing = ImGuizmo::IsUsing();
+			if (isUsing && !wasUsing && (ImGui::IsKeyDown(ImGuiKey_LeftCtrl) || ImGui::IsKeyDown(ImGuiKey_RightCtrl)))
+				Dispatch(Action<ActionId::LEVEL_EDITOR_CLONE_SELECTION>{});
+			wasUsing = isUsing;
 
 			if (ImGuizmo::Manipulate(camera->viewportData.viewMatrix.data(), camera->viewportData.projMatrix.data(), gizmoOperation, gizmoMode, selectionTransform.data(), NULL, NULL))
 				selTransform->SetSelectionTransform(selectionTransform);

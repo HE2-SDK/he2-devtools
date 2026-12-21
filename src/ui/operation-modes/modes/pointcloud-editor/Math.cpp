@@ -3,7 +3,7 @@
 namespace ui::operation_modes::modes::pointcloud_editor {
 	using namespace ucsl::resources::pointcloud::v2;
 
-	Eigen::Vector3f ToEuler(const Eigen::Matrix3f& rotation, RotationOrder rotationOrder) {
+	Eigen::AlignedVector3f ToEuler(const Eigen::Matrix3f& rotation, RotationOrder rotationOrder) {
 		switch (rotationOrder) {
 		case RotationOrder::XYZ: {
 			auto euler = rotation.eulerAngles(2, 1, 0);
@@ -36,15 +36,15 @@ namespace ui::operation_modes::modes::pointcloud_editor {
 		}
 	}
 
-	Eigen::Quaternionf FromEuler(const Eigen::Vector3f& rotation, RotationOrder rotationOrder) {
+	Eigen::Quaternionf FromEuler(const Eigen::AlignedVector3f& rotation, RotationOrder rotationOrder) {
 		switch (rotationOrder) {
-		case RotationOrder::XYZ: return Eigen::AngleAxisf(rotation[2], Eigen::Vector3f::UnitZ()) * Eigen::AngleAxisf(rotation[1], Eigen::Vector3f::UnitY()) * Eigen::AngleAxisf(rotation[0], Eigen::Vector3f::UnitX());
-		case RotationOrder::YZX: return Eigen::AngleAxisf(rotation[0], Eigen::Vector3f::UnitX()) * Eigen::AngleAxisf(rotation[2], Eigen::Vector3f::UnitZ()) * Eigen::AngleAxisf(rotation[1], Eigen::Vector3f::UnitY());
-		case RotationOrder::ZXY: return Eigen::AngleAxisf(rotation[1], Eigen::Vector3f::UnitY()) * Eigen::AngleAxisf(rotation[0], Eigen::Vector3f::UnitX()) * Eigen::AngleAxisf(rotation[2], Eigen::Vector3f::UnitZ());
-		case RotationOrder::XZY: return Eigen::AngleAxisf(rotation[1], Eigen::Vector3f::UnitY()) * Eigen::AngleAxisf(rotation[2], Eigen::Vector3f::UnitZ()) * Eigen::AngleAxisf(rotation[0], Eigen::Vector3f::UnitX());
-		case RotationOrder::YXZ: return Eigen::AngleAxisf(rotation[2], Eigen::Vector3f::UnitZ()) * Eigen::AngleAxisf(rotation[0], Eigen::Vector3f::UnitX()) * Eigen::AngleAxisf(rotation[1], Eigen::Vector3f::UnitY());
-		case RotationOrder::ZYX: return Eigen::AngleAxisf(rotation[0], Eigen::Vector3f::UnitX()) * Eigen::AngleAxisf(rotation[1], Eigen::Vector3f::UnitY()) * Eigen::AngleAxisf(rotation[2], Eigen::Vector3f::UnitZ());
-		default: return Eigen::AngleAxisf(rotation[0], Eigen::Vector3f::UnitX()) * Eigen::AngleAxisf(rotation[1], Eigen::Vector3f::UnitY()) * Eigen::AngleAxisf(rotation[2], Eigen::Vector3f::UnitZ());
+		case RotationOrder::XYZ: return Eigen::AngleAxisf(rotation[2], Eigen::AlignedVector3f::UnitZ()) * Eigen::AngleAxisf(rotation[1], Eigen::AlignedVector3f::UnitY()) * Eigen::AngleAxisf(rotation[0], Eigen::AlignedVector3f::UnitX());
+		case RotationOrder::YZX: return Eigen::AngleAxisf(rotation[0], Eigen::AlignedVector3f::UnitX()) * Eigen::AngleAxisf(rotation[2], Eigen::AlignedVector3f::UnitZ()) * Eigen::AngleAxisf(rotation[1], Eigen::AlignedVector3f::UnitY());
+		case RotationOrder::ZXY: return Eigen::AngleAxisf(rotation[1], Eigen::AlignedVector3f::UnitY()) * Eigen::AngleAxisf(rotation[0], Eigen::AlignedVector3f::UnitX()) * Eigen::AngleAxisf(rotation[2], Eigen::AlignedVector3f::UnitZ());
+		case RotationOrder::XZY: return Eigen::AngleAxisf(rotation[1], Eigen::AlignedVector3f::UnitY()) * Eigen::AngleAxisf(rotation[2], Eigen::AlignedVector3f::UnitZ()) * Eigen::AngleAxisf(rotation[0], Eigen::AlignedVector3f::UnitX());
+		case RotationOrder::YXZ: return Eigen::AngleAxisf(rotation[2], Eigen::AlignedVector3f::UnitZ()) * Eigen::AngleAxisf(rotation[0], Eigen::AlignedVector3f::UnitX()) * Eigen::AngleAxisf(rotation[1], Eigen::AlignedVector3f::UnitY());
+		case RotationOrder::ZYX: return Eigen::AngleAxisf(rotation[0], Eigen::AlignedVector3f::UnitX()) * Eigen::AngleAxisf(rotation[1], Eigen::AlignedVector3f::UnitY()) * Eigen::AngleAxisf(rotation[2], Eigen::AlignedVector3f::UnitZ());
+		default: return Eigen::AngleAxisf(rotation[0], Eigen::AlignedVector3f::UnitX()) * Eigen::AngleAxisf(rotation[1], Eigen::AlignedVector3f::UnitY()) * Eigen::AngleAxisf(rotation[2], Eigen::AlignedVector3f::UnitZ());
 		}
 	}
 

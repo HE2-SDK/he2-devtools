@@ -6,6 +6,7 @@
 #include <Windows.h>
 #include <detours.h>
 #undef CreateService
+#undef ABSOLUTE
 
 // Standard library
 #include <cstdint>
@@ -49,3 +50,7 @@
 #undef max
 #undef min
 #undef VOID
+
+namespace Eigen {
+	using AlignedVector3f = AlignedVector3<float>;
+}

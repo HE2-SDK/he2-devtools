@@ -38,7 +38,13 @@ namespace ui::operation_modes::modes::level_editor {
 		}
 		else {
 			auto focusedObject = selection[0];
+			// This can get imperformant at larger scales, when selecting the last object of the last layer, but it works for now.
+			// Best solution would be to set the object type of the Selection behavior to a custom struct, which would have a member for the parent layer.
+#ifdef DEVTOOLS_TARGET_SDK_wars
+			bool edited = Editor("Focused object", *focusedObject, GetContext().GetParentLayer(focusedObject)->GetResource());
+#else
 			bool edited = Editor("Focused object", *focusedObject);
+#endif
 
 			if (edited || ImGui::IsItemDeactivatedAfterEdit()) {
 				Dispatch(SelectionTransformationBehavior<Context>::SelectionTransformChangedAction{});
@@ -57,16 +63,16 @@ namespace ui::operation_modes::modes::level_editor {
 
 	void ObjectDataInspector::Distribute()
 	{
-		if (alignX) DistributeAlongBasis(Eigen::Vector3f::UnitX(), distributeSpacing.x());
-		if (alignY) DistributeAlongBasis(Eigen::Vector3f::UnitY(), distributeSpacing.y());
-		if (alignZ) DistributeAlongBasis(Eigen::Vector3f::UnitZ(), distributeSpacing.z());
+		if (alignX) DistributeAlongBasis(Eigen::AlignedVector3f::UnitX(), distributeSpacing.x());
+		if (alignY) DistributeAlongBasis(Eigen::AlignedVector3f::UnitY(), distributeSpacing.y());
+		if (alignZ) DistributeAlongBasis(Eigen::AlignedVector3f::UnitZ(), distributeSpacing.z());
 
 		Dispatch(SelectionTransformationBehavior<Context>::SelectionTransformChangedAction{});
 	}
 
-	void ObjectDataInspector::DistributeAlongBasis(const Eigen::Vector3f& basis, float spacing)
+	void ObjectDataInspector::DistributeAlongBasis(const Eigen::AlignedVector3f& basis, float spacing)
 	{
-		Eigen::Vector3f avg{ 0.0f, 0.0f, 0.0f };
+		Eigen::AlignedVector3f avg{ 0.0f, 0.0f, 0.0f };
 
 		auto& selection = GetBehavior<SelectionBehavior<Context>>()->GetSelection();
 

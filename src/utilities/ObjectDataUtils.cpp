@@ -29,6 +29,40 @@ Eigen::Affine3f ObjectTransformDataToAffine3f(const hh::game::ObjectTransformDat
 	return transform;
 }
 
+ow2::ObjectTransformData Affine3fToObjectTransformDataV2(const Eigen::Affine3f& transform) {
+    Eigen::Matrix3f absoluteRotation;
+    Eigen::Matrix3f absoluteScaling;
+
+    transform.computeRotationScaling(&absoluteRotation, &absoluteScaling);
+
+    return { ucsl::math::Position{ transform.translation() }, ucsl::math::Position{ MatrixToEuler(absoluteRotation) } };
+}
+
+Eigen::Affine3f ObjectTransformDataToAffine3fV2(const ow2::ObjectTransformData& transformData) {
+    Eigen::Affine3f transform;
+
+    transform.fromPositionOrientationScale(transformData.position, EulerToQuat(transformData.rotation), ucsl::math::Vector3{ 1.0f, 1.0f, 1.0f });
+
+    return transform;
+}
+
+ow3::ObjectTransformData Affine3fToObjectTransformDataV3(const Eigen::Affine3f& transform) {
+    Eigen::Matrix3f absoluteRotation;
+    Eigen::Matrix3f absoluteScaling;
+
+    transform.computeRotationScaling(&absoluteRotation, &absoluteScaling);
+
+    return { ucsl::math::Position{ transform.translation() }, ucsl::math::Position{ MatrixToEuler(absoluteRotation) } };
+}
+
+Eigen::Affine3f ObjectTransformDataToAffine3fV3(const ow3::ObjectTransformData& transformData) {
+    Eigen::Affine3f transform;
+
+    transform.fromPositionOrientationScale(transformData.position, EulerToQuat(transformData.rotation), ucsl::math::Vector3{ 1.0f, 1.0f, 1.0f });
+
+    return transform;
+}
+
 void RecalculateLocalTransform(const Eigen::Affine3f& parentTransform, hh::game::ObjectData& objData) {
 	auto absoluteTransform = ObjectTransformDataToAffine3f(objData.transform);
 
@@ -204,7 +238,7 @@ ObjectDataV2* CreateObjectDataV2(csl::fnd::IAllocator* allocator, const hh::game
         .name = name,
         .id = id,
         .parentID = parent ? parent->id : ucsl::objectids::ObjectIdV1{},
-        .transform = parent ? (ow2::ObjectTransformData&&)Affine3fToObjectTransformData(ObjectTransformDataToAffine3f((hh::game::ObjectTransformData&)parent->transform) * ObjectTransformDataToAffine3f((hh::game::ObjectTransformData&)localTransform)) : localTransform,
+        .transform = parent ? Affine3fToObjectTransformDataV2(ObjectTransformDataToAffine3fV2(parent->transform) * ObjectTransformDataToAffine3fV2(localTransform)) : localTransform,
         .localTransform = localTransform,
         .componentData = { allocator },
         .spawnerData = spawnerData,
@@ -227,7 +261,7 @@ ObjectDataV3* CreateObjectDataV3(csl::fnd::IAllocator* allocator, const hh::game
         .name = { name, allocator },
         .id = id,
         .parentID = parent ? parent->id : ucsl::objectids::ObjectIdV2{},
-        .transform = parent ? (ow3::ObjectTransformData&&)Affine3fToObjectTransformData(ObjectTransformDataToAffine3f((hh::game::ObjectTransformData&)parent->transform) * ObjectTransformDataToAffine3f((hh::game::ObjectTransformData&)localTransform)) : localTransform,
+        .transform = parent ? Affine3fToObjectTransformDataV3(ObjectTransformDataToAffine3fV3(parent->transform) * ObjectTransformDataToAffine3fV3(localTransform)) : localTransform,
         .localTransform = localTransform,
         .componentData = { allocator },
         .spawnerData = spawnerData,

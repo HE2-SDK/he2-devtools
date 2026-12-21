@@ -37,7 +37,7 @@ namespace ui::operation_modes::modes::asm_editor {
 		}
 
 		void GetFrustumResultsForCast(Cast* cast, const Frustum& frustum, csl::ut::MoveArray<SurfRideElement>& results) {
-			if (cast->transform->display && frustum.Test(cast->transform->transformationMatrix * Eigen::Vector3f::Zero()))
+			if (cast->transform->display && frustum.Test(cast->transform->transformationMatrix * Eigen::AlignedVector3f::Zero()))
 				results.push_back({ SurfRideElement::Type::CAST, cast });
 
 			for (auto* child : cast->GetChildren())
@@ -137,10 +137,10 @@ namespace ui::operation_modes::modes::surfride_editor
 
 		void UpdateAabb(const Eigen::Transform<float, 3, Eigen::Projective>& transform, const SurfRide::Vector2& size, csl::geom::Aabb& aabb)
 		{
-			aabb.AddPoint((transform * Eigen::Vector3f{ -size.x() / 2.0f, size.y() / 2.0f, 0.0f }.homogeneous()).hnormalized());
-			aabb.AddPoint((transform * Eigen::Vector3f{ size.x() / 2.0f, size.y() / 2.0f, 0.0f }.homogeneous()).hnormalized());
-			aabb.AddPoint((transform * Eigen::Vector3f{ size.x() / 2.0f, -size.y() / 2.0f, 0.0f }.homogeneous()).hnormalized());
-			aabb.AddPoint((transform * Eigen::Vector3f{ -size.x() / 2.0f, -size.y() / 2.0f, 0.0f }.homogeneous()).hnormalized());
+			aabb.AddPoint((transform * Eigen::AlignedVector3f{ -size.x() / 2.0f, size.y() / 2.0f, 0.0f }.homogeneous()).hnormalized());
+			aabb.AddPoint((transform * Eigen::AlignedVector3f{ size.x() / 2.0f, size.y() / 2.0f, 0.0f }.homogeneous()).hnormalized());
+			aabb.AddPoint((transform * Eigen::AlignedVector3f{ size.x() / 2.0f, -size.y() / 2.0f, 0.0f }.homogeneous()).hnormalized());
+			aabb.AddPoint((transform * Eigen::AlignedVector3f{ -size.x() / 2.0f, -size.y() / 2.0f, 0.0f }.homogeneous()).hnormalized());
 		}
 
 		bool UpdateAabb(const SurfRide::Cast* cast, csl::geom::Aabb& aabb)
@@ -174,7 +174,7 @@ namespace ui::operation_modes::modes::surfride_editor
 #endif
 
 			Eigen::Projective3f parentSelectionSpaceTransform = cast->parentCast == nullptr ? Eigen::Projective3f::Identity() : context.GetFullCastTransform(cast->parentCast);
-			csl::math::Vector3 newPos = (parentSelectionSpaceTransform.inverse() * transform * Eigen::Vector3f::Zero().homogeneous()).hnormalized();
+			csl::math::Vector3 newPos = (parentSelectionSpaceTransform.inverse() * transform * Eigen::AlignedVector3f::Zero().homogeneous()).hnormalized();
 
 
 #ifdef DEVTOOLS_TARGET_SDK_wars
@@ -203,7 +203,7 @@ namespace ui::operation_modes::modes::surfride_editor
 	};
 
 	template<> struct ScreenSpaceManipulationBehaviorTraits<Context> : BehaviorTraitsImpl<Context> {
-		Eigen::Vector3f ImGuiToSelectionSpace(const ImVec2 vec) {
+		Eigen::AlignedVector3f ImGuiToSelectionSpace(const ImVec2 vec) {
 			auto res = ImGuiCoordsToNDC(vec);
 
 			return { res.x(), res.y(), 0.0f };

@@ -9,6 +9,7 @@
 #include <ui/operation-modes/modes/level-editor/Context.h>
 #include <ui/GlobalSettings.h>
 #include <modules/PhotoMode.h>
+#include <ui/ImGuiUI.h>
 
 ImGuiSettingsHandler SettingsManager::settingsHandler{};
 SettingsManager::Settings SettingsManager::settings{};
@@ -399,11 +400,11 @@ void SettingsManager::ApplySettings() {
 	rflMinFloatStep = settings.rflMinFloatStep;
 	rflSliderCutOff = settings.rflSliderCutOffRange;
 #ifdef DEVTOOLS_TARGET_SDK_miller
-	Context::set_enable_viewports(false);
+	ImGuiUI::SetEnableViewports(false);
 #else
-	Context::set_enable_viewports(settings.enableViewports);
+	ImGuiUI::SetEnableViewports(settings.enableViewports);
 #endif
-	Context::set_font_size(settings.fontSize);
+	ImGuiUI::SetFontSize(settings.fontSize);
 	Context::set_api_config(settings.enableApi, settings.apiHost, settings.apiPort);
 	devtools::debug_rendering::DebugRenderingSystem::instance->gocVisualDebugDrawsRenderable.enabled = settings.debugRenderingRenderGOCVisualDebugDraw;
 	devtools::debug_rendering::DebugRenderingSystem::instance->gocVisualDebugDrawsRenderable.opacity = settings.debugRenderingGOCVisualDebugDrawOpacity;

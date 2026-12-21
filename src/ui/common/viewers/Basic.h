@@ -39,6 +39,10 @@ static void Viewer(const char* label, const Eigen::Matrix<T, Rows, 1, Options, M
 	ImGui::Text(label);
 }
 
+inline void Viewer(const char* label, const Eigen::AlignedVector3<float>& v) {
+	Viewer(label, v.coeffs());
+}
+
 void Viewer(const char* label, bool obj);
 void Viewer(const char* label, const char* str);
 void Viewer(const char* label, const csl::ut::String& str);
@@ -53,12 +57,12 @@ void Viewer(const char* label, const hh::fnd::HFrame& frame);
 
 template<ucsl::colors::ChannelOrder order>
 void Viewer(const char* label, const ucsl::colors::Color8<order>& color) {
-	ImGui::Text("%s: R: %d, G: %d, B: %d, A: %d", color.r, color.g, color.b, color.a);
+	ImGui::Text("%s: R: %d, G: %d, B: %d, A: %d", label, color.r, color.g, color.b, color.a);
 }
 
 template<ucsl::colors::ChannelOrder order>
 void Viewer(const char* label, const ucsl::colors::Colorf<order>& color) {
-	ImGui::Text("%s: R: %f, G: %f, B: %f, A: %f", color.r, color.g, color.b, color.a);
+	ImGui::Text("%s: R: %f, G: %f, B: %f, A: %f", label, color.r, color.g, color.b, color.a);
 }
 
 bool BeginVectorViewerTable(const char* id, bool withWAxis);

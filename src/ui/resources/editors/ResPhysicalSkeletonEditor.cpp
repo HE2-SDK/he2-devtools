@@ -2,7 +2,10 @@
 #include <ui/common/viewers/Basic.h>
 #include <ui/GlobalSettings.h>
 #include <ucsl-reflection/reflections/resources/pba/v1.h>
-#include <rip/binary/containers/binary-file/v2.h>
+#include <ucsl-reflection/providers/simplerfl.h>
+#include <ucsl-reflection/accessors/binary.h>
+#include <rip/models/binary-file/v2.h>
+#include <rip/serialization/binary.h>
 
 bool ResPhysicalSkeletonEditor::Editor(Node& value, unsigned int idx, SoftBody& parent)
 {
@@ -203,14 +206,18 @@ bool ResPhysicalSkeletonEditor::Editor(Constraint& value, unsigned int idx, PbaD
 		changed |= ::Editor("Skeleton Parent Bone Index", value.skeletonParentBoneIndex);
 		if (ImGui::TreeNode("Linear Limits")) {
 			for (auto x = 0; x < 3; x++) {
+				ImGui::PushID(x);
 				changed |= Editor(value.linearLimits[x]);
+				ImGui::PopID();
 				ImGui::Separator();
 			}
 			ImGui::TreePop();
 		}
 		if (ImGui::TreeNode("Angular Limits")) {
 			for (auto x = 0; x < 3; x++) {
+				ImGui::PushID(x);
 				changed |= Editor(value.angularLimits[x]);
+				ImGui::PopID();
 				ImGui::Separator();
 			}
 			ImGui::TreePop();
@@ -374,9 +381,16 @@ void ResPhysicalSkeletonEditor::RenderContents()
 		if (ImGuiFileDialog::Instance()->IsOk()) {
 			auto* exportData = static_cast<PbaData*>(ImGuiFileDialog::Instance()->GetUserDatas());
 
+			ucsl::reflection::providers::simplerfl<he2sdk::ucsl::GameInterface>::RootType<ucsl::resources::pba::v1::reflections::PbaData> refl{};
+			ucsl::reflection::accessors::binary<he2sdk::ucsl::GameInterface>::ValueConstAccessor<decltype(refl)> acc{ exportData, refl };
+
+			rip::models::BinaryFileV2<decltype(refl), he2sdk::ucsl::GameInterface::AllocatorSystem> model{ rip::binary::serializeBinaryToAllocatorSystemBuffer<he2sdk::ucsl::GameInterface::AllocatorSystem, size_t>(acc) };
+
 			std::ofstream ofs{ ImGuiFileDialog::Instance()->GetFilePathName(), std::ios::trunc | std::ios::binary };
-			rip::binary::containers::binary_file::v2::BinaryFileSerializer<size_t> serializer{ ofs };
-			serializer.serialize<he2sdk::ucsl::GameInterface>(*exportData);
+			rip::binary::fast_ostream fos{ ofs };
+			rip::binary::binary_ostream<rip::binary::fast_ostream, size_t> bos{ fos };
+
+			rip::serialization::binary<decltype(model)>::save(bos, model);
 		}
 		ImGuiFileDialog::Instance()->Close();
 	}
