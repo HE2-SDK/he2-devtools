@@ -2,9 +2,10 @@
 #include "ObjectDataUtils.h"
 #include <utilities/math/MathUtils.h>
 #include <utilities/GameObjectUtils.h>
+#include <ucsl-reflection/accessors/binary.h>
+#include <ucsl-reflection/providers/simplerfl.h>
 #include <ucsl-reflection/providers/rflclass.h>
 #include <ucsl-reflection/algorithms/copy.h>
-#include <ucsl-reflection/traversals/traversal.h>
 
 namespace ow2 = ucsl::resources::object_world::v2;
 namespace ow3 = ucsl::resources::object_world::v3;
@@ -135,7 +136,10 @@ void* DeepCopy(const void* data, csl::fnd::IAllocator* allocator, const hh::fnd:
     copy->numChunks = 1;
     copy->header = header;
 
-    ucsl::reflection::traversals::traversal<ucsl::reflection::algorithms::Copy<he2sdk::ucsl::GameInterface>>{}(copyData, (void*)data, ucsl::reflection::providers::rflclass<he2sdk::ucsl::GameInterface>::reflect(rflClass));
+    ucsl::reflection::providers::rflclass<he2sdk::ucsl::GameInterface>::RootType refl{ rflClass };
+    ucsl::reflection::accessors::binary<he2sdk::ucsl::GameInterface>::ValueAccessor<decltype(refl)> acc1{ copyData, refl };
+    ucsl::reflection::accessors::binary<he2sdk::ucsl::GameInterface>::ValueAccessor<decltype(refl)> acc2{ data, refl };
+    ucsl::reflection::algorithms::Copy<he2sdk::ucsl::GameInterface>::process_type(acc1, acc2);
 
     header->typeInfo = const_cast<hh::fnd::RflTypeInfo*>(tinfoReg->GetTypeInfo(rflClass->GetName()));
     header->data = copyData;
