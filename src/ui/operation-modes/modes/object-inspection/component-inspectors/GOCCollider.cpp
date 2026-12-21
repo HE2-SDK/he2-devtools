@@ -73,6 +73,7 @@ void RenderComponentInspector(hh::physics::GOCCylinderCollider& component)
 	RenderComponentInspector(static_cast<hh::physics::GOCCollider&>(component));
 }
 
+#ifndef DEVTOOLS_TARGET_SDK_wars
 void RenderComponentInspector(hh::physics::GOCMeshCollider& component)
 {
 	ImGui::SeparatorText("Parameters");
@@ -86,3 +87,4 @@ void RenderComponentInspector(hh::physics::GOCHeightFieldCollider& component)
 	ImGui::Text("Resource name: %s", component.resource->GetName());
 	RenderComponentInspector(static_cast<hh::physics::GOCCollider&>(component));
 }
+#endif

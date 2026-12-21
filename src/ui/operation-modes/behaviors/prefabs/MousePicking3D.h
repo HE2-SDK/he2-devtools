@@ -23,19 +23,19 @@ struct MousePicking3DMousePickingBehaviorTraitsImpl {
 
 	void GetAllClickResults(const ImVec2& position, csl::ut::MoveArray<ObjectType>& results) {
 		return WithCameraMatrix([&](const Eigen::Projective3f& inverseCameraMatrix) {
-			traits.GetAllRaycastResults(ScreenPosToWorldRay(position, inverseCameraMatrix), results);
+			traits.GetAllRaycastResults(NDCPosToWorldRay(ImGuiClientCoordsToNDC(position), inverseCameraMatrix), results);
 		});
 	}
 
 	void GetBestClickResult(const ImVec2& position, csl::ut::MoveArray<ObjectType>& results, typename LocationType& location, bool& pickedLocation) {
 		return WithCameraMatrix([&](const Eigen::Projective3f& inverseCameraMatrix) {
-			traits.GetBestRaycastResult(ScreenPosToWorldRay(position, inverseCameraMatrix), results, location, pickedLocation);
+			traits.GetBestRaycastResult(NDCPosToWorldRay(ImGuiClientCoordsToNDC(position), inverseCameraMatrix), results, location, pickedLocation);
 		});
 	}
 
 	void GetDragResults(const ImVec2& start, const ImVec2 end, csl::ut::MoveArray<ObjectType>& results) {
 		return WithCameraMatrix([&](const Eigen::Projective3f& inverseCameraMatrix) {
-			traits.GetFrustumResults(ScreenRectToFrustum(start, end, inverseCameraMatrix), results);
+			traits.GetFrustumResults(NDCRectToFrustum(ImGuiClientCoordsToNDC(start), ImGuiClientCoordsToNDC(end), inverseCameraMatrix), results);
 		});
 	}
 

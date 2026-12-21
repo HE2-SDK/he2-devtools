@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.28)
 # DevTools
-project(devtools VERSION 0.2.5
+project(devtools VERSION 0.2.7
                  DESCRIPTION "Hedgehog Engine 2 DevTools"
                  LANGUAGES CXX)
 
@@ -26,7 +26,7 @@ set(CGAL_DISABLE_GMP ON)
 include(FetchContent)
 FetchContent_Declare(Boost URL https://github.com/boostorg/boost/releases/download/boost-1.90.0/boost-1.90.0-cmake.zip URL_HASH SHA256=89dc8dbdd61b0212dfff5286a07227cc40d0243f344037739b7c7f7f4a6c3584)
 FetchContent_Declare(OGDF GIT_REPOSITORY https://github.com/ogdf/ogdf.git GIT_TAG 3789445122b1bbedb5d59813880230276c73fb2b EXCLUDE_FROM_ALL FIND_PACKAGE_ARGS)
-FetchContent_Declare(rip GIT_REPOSITORY https://github.com/angryzor/rip.git GIT_TAG v1.0.38 EXCLUDE_FROM_ALL FIND_PACKAGE_ARGS 1.0.38)
+FetchContent_Declare(rip GIT_REPOSITORY https://github.com/angryzor/rip.git GIT_TAG v1.0.42 EXCLUDE_FROM_ALL FIND_PACKAGE_ARGS 1.0.42)
 FetchContent_Declare(dieventlib GIT_REPOSITORY https://github.com/Ashrindy/DiEventLibCPP.git)
 FetchContent_MakeAvailable(Boost OGDF rip dieventlib)
 FetchContent_Populate(CGAL URL https://github.com/CGAL/cgal/releases/download/v6.1.1/CGAL-6.1.1-library.zip URL_HASH SHA256=6c5d68be1d28cbee3c3e05003746ec4791d0018c770b4276b9e6d69c3a0a355a)
@@ -64,7 +64,7 @@ if(DEVTOOLS_INSTALL_TO_UPDATE_SERVER)
 endif()
 
 # The main target
-foreach(DEVTOOLS_TARGET_SDK rangers)
+foreach(DEVTOOLS_TARGET_SDK wars rangers miller)
     set(PROJECT_DESCRIPTION "${FRIENDLY_GAME_NAME_${DEVTOOLS_TARGET_SDK}} DevTools")
     set(PROJECT_LONG_DESCRIPTION "In-engine development kit for ${FRIENDLY_GAME_NAME_${DEVTOOLS_TARGET_SDK}}")
     set(GAME_FOLDER_${DEVTOOLS_TARGET_SDK} ${GAME_FOLDER_DEFAULT_${DEVTOOLS_TARGET_SDK}} CACHE STRING "The location of your ${DEVTOOLS_TARGET_SDK} game folder.")
@@ -128,9 +128,9 @@ foreach(DEVTOOLS_TARGET_SDK rangers)
     )
     target_compile_features(${DEVTOOLS_TARGET} PRIVATE cxx_std_20)
     if (CMAKE_CXX_COMPILER_ID STREQUAL "MSVC")
-        target_compile_options(${DEVTOOLS_TARGET} PRIVATE /permissive- /W4 /wd4100 /wd4458 /wd4324)
+        target_compile_options(${DEVTOOLS_TARGET} PRIVATE /permissive- /W4 /wd4100 /wd4458 /wd4324 /bigobj)
     elseif(CMAKE_CXX_COMPILER_ID STREQUAL "Clang" AND CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
-        target_compile_options(${DEVTOOLS_TARGET} PRIVATE /clang:-ftemplate-backtrace-limit=0 /clang:-fno-rtti)
+        target_compile_options(${DEVTOOLS_TARGET} PRIVATE /clang:-ftemplate-backtrace-limit=0)
     endif()
     target_compile_definitions(${DEVTOOLS_TARGET}
         PRIVATE

@@ -8,7 +8,7 @@ namespace ui::operation_modes::modes::svcol_editor {
 
 		hh::fnd::Reference<app::ResSvCol2> resource{};
 
-		ucsl::resources::svcol::v1::ShapeData* AddShape(const Eigen::Vector3f& position);
+		ucsl::resources::svcol::v1::ShapeData* AddShape(const Eigen::AlignedVector3f& position);
 		void RemoveShape(ucsl::resources::svcol::v1::ShapeData& shape);
 
 		void RecalculateBoundingVolume(ucsl::resources::svcol::v1::ShapeData& shape);

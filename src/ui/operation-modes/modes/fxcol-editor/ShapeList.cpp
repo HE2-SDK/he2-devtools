@@ -129,7 +129,7 @@ namespace ui::operation_modes::modes::fxcol_editor {
 		return PanelTraits{ "Shape List", ImVec2(0, 0), ImVec2(250, ImGui::GetMainViewport()->WorkSize.y - 100) };
 	}
 
-	void ShapeList::RenderShapeItem(FxColCollisionShapeData& shape)
+	void ShapeList::RenderShapeItem(app::gfx::FxColCollisionShapeData& shape)
 	{
 		auto* selectionBehavior = GetBehavior<SelectionBehavior<Context>>();
 

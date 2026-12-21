@@ -26,8 +26,8 @@ public:
 			if (auto* dl = ImGui::GetWindowDrawList()) {
 				auto selectionAabb = selectionAabbBehavior->GetAabb();
 
-				auto min = NDCCoordsToImGui({ selectionAabb.min.x(), selectionAabb.max.y() });
-				auto max = NDCCoordsToImGui({ selectionAabb.max.x(), selectionAabb.min.y() });
+				auto min = NDCCoordsToImGuiAbsolute({ selectionAabb.min.x(), selectionAabb.max.y() });
+				auto max = NDCCoordsToImGuiAbsolute({ selectionAabb.max.x(), selectionAabb.min.y() });
 
 				dl->AddRect({ min.x, max.y }, { max.x, min.y }, 0xFFFFFFFF);
 			}

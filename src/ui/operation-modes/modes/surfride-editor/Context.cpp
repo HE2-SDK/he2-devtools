@@ -852,10 +852,10 @@ namespace ui::operation_modes::modes::surfride_editor {
 	{
 		auto pivotTrans = GetPivotTranslation(pivotType, customPivot, size);
 
-		aabb.AddPoint((transform * pivotTrans * Eigen::Vector3f{ -size.x() / 2.0f, size.y() / 2.0f, 0.0f }.homogeneous()).hnormalized());
-		aabb.AddPoint((transform * pivotTrans * Eigen::Vector3f{ size.x() / 2.0f, size.y() / 2.0f, 0.0f }.homogeneous()).hnormalized());
-		aabb.AddPoint((transform * pivotTrans * Eigen::Vector3f{ size.x() / 2.0f, -size.y() / 2.0f, 0.0f }.homogeneous()).hnormalized());
-		aabb.AddPoint((transform * pivotTrans * Eigen::Vector3f{ -size.x() / 2.0f, -size.y() / 2.0f, 0.0f }.homogeneous()).hnormalized());
+		aabb.AddPoint((transform * pivotTrans * Eigen::AlignedVector3f{ -size.x() / 2.0f, size.y() / 2.0f, 0.0f }.homogeneous()).hnormalized());
+		aabb.AddPoint((transform * pivotTrans * Eigen::AlignedVector3f{ size.x() / 2.0f, size.y() / 2.0f, 0.0f }.homogeneous()).hnormalized());
+		aabb.AddPoint((transform * pivotTrans * Eigen::AlignedVector3f{ size.x() / 2.0f, -size.y() / 2.0f, 0.0f }.homogeneous()).hnormalized());
+		aabb.AddPoint((transform * pivotTrans * Eigen::AlignedVector3f{ -size.x() / 2.0f, -size.y() / 2.0f, 0.0f }.homogeneous()).hnormalized());
 	}
 
 	bool Context::UpdateAabbWithoutChildren(const SurfRide::Cast* cast, csl::geom::Aabb& aabb)
