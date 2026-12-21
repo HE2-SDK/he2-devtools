@@ -18,6 +18,7 @@
 #include <ui/common/Textures.h>
 #include <ui/common/Icons.h>
 #include <ui/GlobalSettings.h>
+#include <ui/SettingsManager.h>
 #include <ui/common/viewers/Basic.h>
 #include <utilities/ResourceTypes.h>
 #include <ucsl-reflection/reflections/resources/object-world/v2.h>
@@ -64,6 +65,7 @@ IconId ResourceTypeToIconId(const ResourceTypeInfo* typeInfo) {
 
 ResourceBrowser::ResourceBrowser(csl::fnd::IAllocator* allocator) : StandaloneWindow{ allocator }, browser{ ImBrowser::CreateContext() } {
 	SetTitle("Resource browser");
+	currentView = static_cast<ImBrowser::ViewType>(SettingsManager::settings.resourceBrowserView);
 }
 
 ResourceBrowser::~ResourceBrowser() {
@@ -107,6 +109,7 @@ void ResourceBrowser::RenderContents() {
 		}
 
 		if (ImGui::BeginMenu("View")) {
+			auto previousView = currentView;
 			if (ImGui::MenuItem("Thumbnails", nullptr, currentView == ImBrowser::ViewType::THUMBNAILS))
 				currentView = ImBrowser::ViewType::THUMBNAILS;
 			if (ImGui::MenuItem("List", nullptr, currentView == ImBrowser::ViewType::LIST))
@@ -115,6 +118,8 @@ void ResourceBrowser::RenderContents() {
 				currentView = ImBrowser::ViewType::TILES;
 			if (ImGui::MenuItem("Details", nullptr, currentView == ImBrowser::ViewType::DETAILS))
 				currentView = ImBrowser::ViewType::DETAILS;
+			if (currentView != previousView)
+				SettingsManager::SetResourceBrowserView(static_cast<unsigned int>(currentView));
 			ImGui::EndMenu();
 		}
 

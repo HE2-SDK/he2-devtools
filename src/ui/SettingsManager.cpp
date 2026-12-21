@@ -55,6 +55,7 @@ bool SettingsManager::Settings::operator==(const SettingsManager::Settings& othe
 		&& !strcmp(apiHost, other.apiHost)
 		&& apiPort == other.apiPort
 		&& !strcmp(defaultFileDialogDir, other.defaultFileDialogDir)
+		&& resourceBrowserView == other.resourceBrowserView
 		;
 
 	for (size_t i = 0; i < 32; i++)
@@ -390,6 +391,11 @@ void SettingsManager::OpenConfigDialog() {
 	showConfigDialog = true;
 }
 
+void SettingsManager::SetResourceBrowserView(unsigned int view) {
+	settings.resourceBrowserView = view;
+	ImGui::SaveIniSettingsToDisk(ImGui::GetIO().IniFilename);
+}
+
 void SettingsManager::ApplySettings() {
 	auto& io = ImGui::GetIO();
 
@@ -522,6 +528,7 @@ void SettingsManager::ReadLineFn(ImGuiContext* ctx, ImGuiSettingsHandler* handle
 	if (sscanf_s(line, "APIPort=%u", &u) == 1) { settings.apiPort = static_cast<unsigned short>(u); return; }
 	if (sscanf_s(line, "EnablePhotoMode=%u", &u) == 1) { settings.enablePhotoMode = static_cast<bool>(u); return; }
 	if (sscanf_s(line, "DefaultFileDialogDirectory=%511[^\r\n]", s, 512) == 1) { strcpy_s(settings.defaultFileDialogDir, s); return; }
+	if (sscanf_s(line, "ResourceBrowserView=%u", &u) == 1 && u < 4) { settings.resourceBrowserView = u; return; }
 	if (sscanf_s(line, "SelectionColliderFilters=%256s", s, 512) == 1 && strlen(s) == 256) {
 		for (size_t i = 0; i < 32; i++) {
 			sscanf_s(s + i * 8, "%8x", &u);
@@ -598,6 +605,7 @@ void SettingsManager::WriteAllFn(ImGuiContext* ctx, ImGuiSettingsHandler* handle
 	out_buf->appendf("APIPort=%u\n", settings.apiPort);
 	out_buf->appendf("EnablePhotoMode=%u\n", settings.enablePhotoMode);
 	out_buf->appendf("DefaultFileDialogDirectory=%s\n", settings.defaultFileDialogDir);
+	out_buf->appendf("ResourceBrowserView=%u\n", settings.resourceBrowserView);
 
 	out_buf->appendf("SelectionColliderFilters=");
 	for (size_t i = 0; i < 32; i++) {
