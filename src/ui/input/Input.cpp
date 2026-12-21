@@ -9,6 +9,13 @@ HOOK(hh::hid::InputMapSettings*, __fastcall, BindMaps, 0x1401862B0, csl::fnd::IA
 	return inputSettings;
 }
 #endif
+#ifdef DEVTOOLS_TARGET_SDK_hite
+HOOK(void, __fastcall, BindMaps, 0x14037F490, hh::game::GameManager* gameManager, int64_t a2) {
+	originalBindMaps(gameManager, a2);
+	auto* inputSettings = *reinterpret_cast<hh::hid::InputMapSettings**>(0x143FBFE78);
+	AddDevToolsInputBindings(inputSettings);
+}
+#endif
 #ifdef DEVTOOLS_TARGET_SDK_rangers
 HOOK(void, __fastcall, BindMaps, 0x14025ED30, hh::game::GameManager* gameManager, hh::hid::InputMapSettings* inputSettings) {
 	originalBindMaps(gameManager, inputSettings);

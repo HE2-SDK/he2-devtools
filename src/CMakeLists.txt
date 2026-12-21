@@ -38,7 +38,6 @@ target_sources(${DEVTOOLS_TARGET}
         ui/common/editors/GraphicsContext.cpp
         ui/common/editors/Effects.cpp
         ui/common/editors/${DEVTOOLS_TARGET_SDK}/LevelInfo.cpp
-        ui/common/editors/Pointcloud.cpp
         ui/common/editors/Resources.cpp
         ui/common/editors/HsmBase.cpp
         ui/common/editors/ParticleLocation.cpp
@@ -120,7 +119,6 @@ target_sources(${DEVTOOLS_TARGET}
         ui/common/editors/Effects.h
         ui/common/editors/LevelInfo.h
         ui/common/editors/Needle.h
-        ui/common/editors/Pointcloud.h
         ui/common/editors/Resources.h
         ui/common/editors/HsmBase.h
         ui/common/editors/ParticleLocation.h
@@ -606,12 +604,14 @@ if(${DEVTOOLS_FEATURE_PCMODEL_EDITOR} OR ${DEVTOOLS_FEATURE_PCRT_EDITOR})
             ui/operation-modes/modes/pointcloud-editor/PointCloudEditor.cpp
             ui/operation-modes/modes/pointcloud-editor/InstanceInspector.cpp
             ui/operation-modes/modes/pointcloud-editor/InstanceList.cpp
+            ui/common/editors/Pointcloud.cpp
         PRIVATE FILE_SET HEADERS FILES
             ui/operation-modes/modes/pointcloud-editor/Math.h
             ui/operation-modes/modes/pointcloud-editor/Context.h
             ui/operation-modes/modes/pointcloud-editor/PointCloudEditor.h
             ui/operation-modes/modes/pointcloud-editor/InstanceInspector.h
             ui/operation-modes/modes/pointcloud-editor/InstanceList.h
+            ui/common/editors/Pointcloud.h
     )
 endif()
 

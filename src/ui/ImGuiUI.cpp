@@ -17,6 +17,15 @@ constexpr size_t keyboardUpdateAddr = 0x145D51920;
 constexpr size_t mouseUpdateAddr = 0x145EFCC00;
 constexpr size_t pointingGetTargetAddr = 0x145CC1970;
 #endif
+#ifdef DEVTOOLS_TARGET_SDK_hite
+constexpr size_t appResetAddr = 0x14C356FA0;
+constexpr size_t appShutdownAddr = 0x14C33A1B0;
+constexpr size_t wndProcAddr = 0x1405F0130;
+constexpr size_t displaySwapDeviceResizeBuffersAddr = 0x140957E60;
+constexpr size_t displaySwapDevicePresentAddr = 0x140957D40;
+constexpr size_t keyboardUpdateAddr = 0x1407CCFB0;
+constexpr size_t mouseUpdateAddr = 0x1407CE910;
+#endif
 #ifdef DEVTOOLS_TARGET_SDK_rangers
 constexpr size_t appResetAddr = 0x14FEF16E0;
 constexpr size_t appShutdownAddr = 0x14FEE88A0;
@@ -118,7 +127,7 @@ HOOK(void, __fastcall, MouseUpdate, mouseUpdateAddr, hh::hid::MouseWin32* self, 
 }
 #endif
 
-#ifndef DEVTOOLS_TARGET_SDK_miller
+#if !defined(DEVTOOLS_TARGET_SDK_miller) && !defined(DEVTOOLS_TARGET_SDK_hite)
 HOOK(csl::math::Vector3*, __fastcall, PointingGetTarget, pointingGetTargetAddr, hh::hid::InputDevice* self, csl::math::Vector3* resstr, unsigned int inputId) {
 	if (auto* imGuiUI = ImGuiUI::instance)
 	if (imGuiUI->WantCaptureMouse()) {
@@ -143,7 +152,7 @@ void ImGuiUI::InstallHooks() {
 	INSTALL_HOOK(KeyboardUpdate);
 	INSTALL_HOOK(MouseUpdate);
 
-#ifndef DEVTOOLS_TARGET_SDK_miller
+#if !defined(DEVTOOLS_TARGET_SDK_miller) && !defined(DEVTOOLS_TARGET_SDK_hite)
 	INSTALL_HOOK(PointingGetTarget);
 #endif
 }
