@@ -24,8 +24,6 @@ constexpr size_t displaySwapDevicePresentAddr = 0x1463FA880;
 #ifdef DEVTOOLS_TARGET_SDK_hite
 constexpr size_t appResetAddr = 0x14C356FA0;
 constexpr size_t appShutdownAddr = 0x14C33A1B0;
-constexpr size_t wndProcAddr = 0x1405F0130;
-constexpr size_t displaySwapDeviceResizeBuffersAddr = 0x140957E60;
 constexpr size_t displaySwapDevicePresentAddr = 0x140957D40;
 #endif
 #ifdef DEVTOOLS_TARGET_SDK_rangers
