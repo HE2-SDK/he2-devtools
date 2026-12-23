@@ -1,3 +1,11 @@
+# v0.2.8
+* Added search bar to resource browser
+* Resource browser view is now remembered across sessions.
+
+## Sonic Origins
+* Added Sonic Origins support.
+
+
 # v0.2.7
 * Objects can now be drag&drop placed in the level editor.
 * Objects can now be drag&drop cloned in the level editor by holding the CTRL button.
