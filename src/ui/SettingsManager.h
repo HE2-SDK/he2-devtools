@@ -220,6 +220,7 @@ class SettingsManager
             ImGuiKey_CapsLock,
         };
         char defaultFileDialogDir[512]{ "." };
+        unsigned int resourceBrowserView{};
 
         bool operator==(const Settings& other) const;
         bool operator!=(const Settings& other) const;
@@ -246,5 +247,6 @@ public:
     static void Init();
     static void Render();
     static void OpenConfigDialog();
+    static void SetResourceBrowserView(unsigned int view);
 };
 
