@@ -143,6 +143,8 @@ void ResourceBrowser::RenderContents() {
 				currentPath.remove(j);
 	}
 
+	resourceFilter.Draw("Search", 200.0f);
+
 	if (ImGui::BeginChild("Main area", {}, ImGuiChildFlags_None, ImGuiWindowFlags_HorizontalScrollbar))
 		RenderMainArea();
 	ImGui::EndChild();
@@ -188,7 +190,7 @@ void ResourceBrowser::RenderContainerContents(const ResourceContainer* container
 }
 
 void ResourceBrowser::RenderResource(ManagedResource* resource) {
-	if (!resource)
+	if (!resource || !resourceFilter.PassFilter(resource->GetName()))
 		return;
 	const ResourceTypeInfo* typeInfo = &resource->GetClass();
 	bool isSelected{};
