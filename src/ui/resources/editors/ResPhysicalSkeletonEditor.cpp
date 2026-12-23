@@ -206,14 +206,18 @@ bool ResPhysicalSkeletonEditor::Editor(Constraint& value, unsigned int idx, PbaD
 		changed |= ::Editor("Skeleton Parent Bone Index", value.skeletonParentBoneIndex);
 		if (ImGui::TreeNode("Linear Limits")) {
 			for (auto x = 0; x < 3; x++) {
+				ImGui::PushID(x);
 				changed |= Editor(value.linearLimits[x]);
+				ImGui::PopID();
 				ImGui::Separator();
 			}
 			ImGui::TreePop();
 		}
 		if (ImGui::TreeNode("Angular Limits")) {
 			for (auto x = 0; x < 3; x++) {
+				ImGui::PushID(x);
 				changed |= Editor(value.angularLimits[x]);
+				ImGui::PopID();
 				ImGui::Separator();
 			}
 			ImGui::TreePop();

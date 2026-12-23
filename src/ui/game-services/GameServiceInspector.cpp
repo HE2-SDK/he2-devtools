@@ -17,6 +17,14 @@ typedef std::tuple<
 > InspectableServices;
 #endif
 
+#ifdef DEVTOOLS_TARGET_SDK_hite
+#include "game-service-inspectors/FxParamManager.h"
+
+typedef std::tuple<
+	app::gfx::FxParamManager
+> InspectableServices;
+#endif
+
 #ifdef DEVTOOLS_TARGET_SDK_rangers
 #include "game-service-inspectors/FxParamManager.h"
 #include "game-service-inspectors/ObjectWorld.h"

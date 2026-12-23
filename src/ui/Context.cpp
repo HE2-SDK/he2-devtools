@@ -2,7 +2,9 @@
 #include <debug-rendering/DebugRenderingSystem.h>
 #include <resources/ReloadManager.h>
 #include <resources/ManagedMemoryRegistry.h>
+#ifndef DEVTOOLS_TARGET_SDK_hite
 #include <modules/PhotoMode.h>
+#endif
 #include <api/API.h>
 #include "input/Input.h"
 #include "ImGuiUI.h"
@@ -18,6 +20,11 @@ csl::ut::MoveArray<hh::fnd::Reference<Module>> Context::modules{};
 constexpr size_t appResetAddr = 0x145400300;
 constexpr size_t appShutdownAddr = 0x145401AE0;
 constexpr size_t displaySwapDevicePresentAddr = 0x1463FA880;
+#endif
+#ifdef DEVTOOLS_TARGET_SDK_hite
+constexpr size_t appResetAddr = 0x14C356FA0;
+constexpr size_t appShutdownAddr = 0x14C33A1B0;
+constexpr size_t displaySwapDevicePresentAddr = 0x140957D40;
 #endif
 #ifdef DEVTOOLS_TARGET_SDK_rangers
 constexpr size_t appResetAddr = 0x14FEF16E0;
@@ -92,6 +99,9 @@ void Context::init_modules() {
 	//auto* allocator = &devtoolsAllocator;
 	allocator = moduleAllocator;
 #endif
+#ifdef DEVTOOLS_TARGET_SDK_hite
+	allocator = moduleAllocator;
+#endif
 #ifdef DEVTOOLS_TARGET_SDK_rangers
 	auto* devtoolsAllocator = new (moduleAllocator) hh::fnd::ThreadSafeTlsfHeapAllocator{ "devtools" };
 	devtoolsAllocator->Setup(moduleAllocator, { 100 * 1024 * 1024, true });
@@ -111,7 +121,9 @@ void Context::init_modules() {
 	resources::ManagedMemoryRegistry::Init(allocator);
 	modules = { allocator };
 	modules.push_back(new (allocator) ImGuiUI{ allocator });
+#ifndef DEVTOOLS_TARGET_SDK_hite
 	modules.push_back(new (allocator) PhotoMode{ allocator });
+#endif
 }
 
 void Context::deinit_modules() {

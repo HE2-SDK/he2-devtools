@@ -38,7 +38,6 @@ target_sources(${DEVTOOLS_TARGET}
         ui/common/editors/GraphicsContext.cpp
         ui/common/editors/Effects.cpp
         ui/common/editors/${DEVTOOLS_TARGET_SDK}/LevelInfo.cpp
-        ui/common/editors/Pointcloud.cpp
         ui/common/editors/Resources.cpp
         ui/common/editors/HsmBase.cpp
         ui/common/editors/ParticleLocation.cpp
@@ -120,7 +119,6 @@ target_sources(${DEVTOOLS_TARGET}
         ui/common/editors/Effects.h
         ui/common/editors/LevelInfo.h
         ui/common/editors/Needle.h
-        ui/common/editors/Pointcloud.h
         ui/common/editors/Resources.h
         ui/common/editors/HsmBase.h
         ui/common/editors/ParticleLocation.h
@@ -228,6 +226,48 @@ if(${DEVTOOLS_TARGET_SDK} STREQUAL "wars")
         ObjectWorld
         StageInfo
         CameraManager
+    )
+endif()
+
+if(${DEVTOOLS_TARGET_SDK} STREQUAL "hite")
+    set(DEVTOOLS_FEATURE_OBJECT_INSPECTION ON)
+    set(DEVTOOLS_FEATURE_LEVEL_EDITOR ON)
+    set(DEVTOOLS_FEATURE_FXCOL_EDITOR OFF)
+    set(DEVTOOLS_FEATURE_SVCOL_EDITOR OFF)
+    set(DEVTOOLS_FEATURE_PCMODEL_EDITOR OFF)
+    set(DEVTOOLS_FEATURE_PCRT_EDITOR OFF)
+    set(DEVTOOLS_FEATURE_SURFRIDE_EDITOR ON)
+    set(DEVTOOLS_FEATURE_ASM_EDITOR OFF)
+    set(DEVTOOLS_FEATURE_DVSCENE_EDITOR OFF)
+    set(DEVTOOLS_FEATURE_SCENE_EDITOR OFF)
+    set(DEVTOOLS_FEATURE_LEGACY_NEEDLEFX_TESTER OFF)
+    set(DEVTOOLS_FEATURE_NEEDLEFX_TESTER ON)
+    set(DEVTOOLS_FEATURE_RENDERING_ENGINE_INSPECTORS OFF)
+    set(DEVTOOLS_FEATURE_UI_MAP_PARAM_EDITOR OFF)
+
+    set(DEVTOOLS_FEATURE_COMMON_INPUT_INSPECTORS
+    )
+    set(DEVTOOLS_FEATURE_COMMON_EDITOR_INSPECTORS
+    )
+    set(DEVTOOLS_FEATURE_COMMON_VIEWER_INSPECTORS
+    )
+    set(DEVTOOLS_FEATURE_GAME_OBJECT_INSPECTORS
+    )
+    set(DEVTOOLS_FEATURE_COMPONENT_INSPECTORS
+        GOCTransform
+        GOCVisual
+        GOCActivator
+        GOCSprite
+    )
+    set(DEVTOOLS_FEATURE_RESOURCE_INSPECTORS
+        ResReflectionEditor
+    )
+    set(DEVTOOLS_FEATURE_CORE_SERVICE_INSPECTORS
+        MemoryInspector
+        GraphicsContextInspector
+    )
+    set(DEVTOOLS_FEATURE_GAME_SERVICE_INSPECTORS
+        FxParamManager
     )
 endif()
 
@@ -564,12 +604,14 @@ if(${DEVTOOLS_FEATURE_PCMODEL_EDITOR} OR ${DEVTOOLS_FEATURE_PCRT_EDITOR})
             ui/operation-modes/modes/pointcloud-editor/PointCloudEditor.cpp
             ui/operation-modes/modes/pointcloud-editor/InstanceInspector.cpp
             ui/operation-modes/modes/pointcloud-editor/InstanceList.cpp
+            ui/common/editors/Pointcloud.cpp
         PRIVATE FILE_SET HEADERS FILES
             ui/operation-modes/modes/pointcloud-editor/Math.h
             ui/operation-modes/modes/pointcloud-editor/Context.h
             ui/operation-modes/modes/pointcloud-editor/PointCloudEditor.h
             ui/operation-modes/modes/pointcloud-editor/InstanceInspector.h
             ui/operation-modes/modes/pointcloud-editor/InstanceList.h
+            ui/common/editors/Pointcloud.h
     )
 endif()
 
