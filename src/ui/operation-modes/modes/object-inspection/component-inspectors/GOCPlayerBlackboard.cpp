@@ -428,6 +428,16 @@ const char* formStateNames[] = {
 	"UNK0"
 };
 
+void EditCombatFlag(const char* label, app::player::BlackboardStatus& blackboard, app::player::BlackboardStatus::CombatFlag flag) {
+#ifdef DEVTOOLS_TARGET_SDK_rangers
+	bool enabled = blackboard.GetCombatFlag(flag);
+	if (ImGui::Checkbox(label, &enabled))
+		blackboard.SetCombatFlag(flag, enabled);
+#else
+	CheckboxFlags(label, blackboard.combatFlags, flag);
+#endif
+}
+
 void RenderBlackboardStatusInspector(app::player::BlackboardStatus& blackboard) {
 #ifdef DEVTOOLS_TARGET_SDK_rangers
 	ImGui::DragScalar("byte20", ImGuiDataType_U8, &blackboard.byte20);
@@ -441,20 +451,20 @@ void RenderBlackboardStatusInspector(app::player::BlackboardStatus& blackboard) 
 			char idxName[10];
 			snprintf(idxName, sizeof(idxName), "%zd", i);
 
-			CheckboxFlags(combatFlagNames[i] == nullptr ? idxName : combatFlagNames[i], blackboard.combatFlags[0], static_cast<app::player::BlackboardStatus::CombatFlag>(i));
+			EditCombatFlag(combatFlagNames[i] == nullptr ? idxName : combatFlagNames[i], blackboard, static_cast<app::player::BlackboardStatus::CombatFlag>(i));
 		}
 		for (size_t i = 64; i < 128; i++) {
 			char idxName[10];
 			snprintf(idxName, sizeof(idxName), "%zd", i);
 
-			CheckboxFlags(combatFlagNames[i] == nullptr ? idxName : combatFlagNames[i], blackboard.combatFlags[1], static_cast<app::player::BlackboardStatus::CombatFlag>(i - 64));
+			EditCombatFlag(combatFlagNames[i] == nullptr ? idxName : combatFlagNames[i], blackboard, static_cast<app::player::BlackboardStatus::CombatFlag>(i));
 		}
 #else
 		for (size_t i = 0; i < 64; i++) {
 			char idxName[10];
 			snprintf(idxName, sizeof(idxName), "%zd", i);
 
-			CheckboxFlags(idxName, blackboard.combatFlags, static_cast<app::player::BlackboardStatus::CombatFlag>(i));
+			EditCombatFlag(idxName, blackboard, static_cast<app::player::BlackboardStatus::CombatFlag>(i));
 		}
 #endif
 		ImGui::TreePop();

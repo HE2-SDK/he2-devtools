@@ -115,7 +115,7 @@ public:
 
 	static bool Bitfield(auto& obj) {
 		return obj.visit([&](auto& underlying) {
-			typename decltype(underlying.refl)::repr bitfield{ underlying };
+			auto& bitfield = *underlying.value;
 			bool edited{};
 
 			if (ImGui::TreeNode(currentMemberName)) {
@@ -422,7 +422,7 @@ public:
 	static bool process_type(auto& obj, const auto& orig) {
 		return obj.visit([&](auto& v) {
 			if (orig.has_value()) {
-				orig.value().visit([&](const auto& origV) {
+				return orig.value().visit([&](const auto& origV) {
 					if constexpr (!std::is_same_v<std::decay_t<decltype(v.refl)>, std::decay_t<decltype(origV.refl)>>) return false;
 					else if constexpr (decltype(v.refl)::kind == providers::TypeKind::PRIMITIVE) return process_primitive(v);
 					else if constexpr (decltype(v.refl)::kind == providers::TypeKind::ENUM) return process_enum(v);
