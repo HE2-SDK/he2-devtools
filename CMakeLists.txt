@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.28)
 # DevTools
-project(devtools VERSION 0.2.7
+project(devtools VERSION 0.2.8
                  DESCRIPTION "Hedgehog Engine 2 DevTools"
                  LANGUAGES CXX)
 
@@ -42,8 +42,8 @@ set(UPDATE_SERVER_NAMESPACE_wars "sonic-forces")
 set(FRIENDLY_GAME_NAME_wars "Sonic Forces")
 
 set(SDK_VAR_hite "SONIC_ORIGINS_SDK")
-set(GAME_FOLDER_DEFAULT_hite "E:\\Steam\\steamapps\\common\\SonicOrigins")
-set(GAME_EXECUTABLE_hite "SonicOrigins.exe")
+set(GAME_FOLDER_DEFAULT_hite "C:\\Program Files (x86)\\Steam\\steamapps\\common\\SonicOrigins")
+set(GAME_EXECUTABLE_hite "build/main/projects/exec/SonicOrigins.exe")
 set(GAME_WORKING_DIRECTORY_hite "build/main/projects/exec")
 set(MODS_SUBFOLDER_hite "Mods")
 set(UPDATE_SERVER_NAMESPACE_hite "sonic-origins")
