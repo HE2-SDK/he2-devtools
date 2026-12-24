@@ -10,6 +10,7 @@ class GizmoBehavior : public OperationModeBehavior {
     ImGuizmo::OPERATION gizmoOperation{ ImGuizmo::TRANSLATE };
     ImGuizmo::MODE gizmoMode{ ImGuizmo::LOCAL };
     bool wasUsing{ false };
+	bool isRotating { false };
 
 public:
 	using ChangeCoordinateSystemAction = Action<ActionId::CHANGE_COORDINATE_SYSTEM>;
@@ -166,7 +167,17 @@ public:
 				Dispatch(Action<ActionId::LEVEL_EDITOR_CLONE_SELECTION>{});
 			wasUsing = isUsing;
 
-			if (ImGuizmo::Manipulate(camera->viewportData.viewMatrix.data(), camera->viewportData.projMatrix.data(), gizmoOperation, gizmoMode, selectionTransform.data(), NULL, NULL))
+			bool snapEnabled = ImGui::IsKeyDown(ImGuiKey_ModShift);
+			bool precisionSnap = ImGui::IsKeyDown(ImGuiKey_ModAlt);
+
+			if (!ImGuizmo::IsUsing())
+				isRotating = ImGuizmo::IsOver(ImGuizmo::ROTATE);
+
+			float snapValue = isRotating ? (precisionSnap ? 1.0f : 15.0f) : (precisionSnap ? 0.1f : 1.0f);
+
+			float snap[3] = { snapValue, snapValue, snapValue };
+
+			if (ImGuizmo::Manipulate(camera->viewportData.viewMatrix.data(), camera->viewportData.projMatrix.data(), gizmoOperation, gizmoMode, selectionTransform.data(), NULL, snapEnabled ? snap : nullptr))
 				selTransform->SetSelectionTransform(selectionTransform);
 		}
     }

@@ -41,8 +41,10 @@ namespace ui::operation_modes::modes::level_editor {
 
 	bool SetObjectListTreeViewNode::MatchesSearchString(const char* searchString) const
 	{
-		return strstr(GetLabel(), searchString);
-	}
+		auto n = strlen(searchString);
+		for (auto* h = GetLabel(); *h; h++)
+			if (!_strnicmp(h, searchString, n)) return true;
+		return false;	}
 
 	bool SetObjectListTreeViewNode::IsSelected() const
 	{
@@ -227,6 +229,15 @@ namespace ui::operation_modes::modes::level_editor {
 		}
 
 		if (!focusedChunk) ImGui::BeginDisabled();
+		
+		if (ImGui::Button("Reload")) {
+			auto* currentLayer = GetContext().placementTargetLayer;
+			auto* currentObject = GetContext().objectClassToPlace;
+			GetContext().SetFocusedChunk(focusedChunk);
+			GetContext().placementTargetLayer = currentLayer;
+			GetContext().objectClassToPlace = currentObject;
+		}
+		ImGui::SameLine();
 
 		if (ImGui::Button("Export All")) {
 			auto& layers = focusedChunk->GetLayers();
