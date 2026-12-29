@@ -44,7 +44,8 @@ namespace ui::operation_modes::modes::level_editor {
 		auto n = strlen(searchString);
 		for (auto* h = GetLabel(); *h; h++)
 			if (!_strnicmp(h, searchString, n)) return true;
-		return false;	}
+		return false;	
+	}
 
 	bool SetObjectListTreeViewNode::IsSelected() const
 	{

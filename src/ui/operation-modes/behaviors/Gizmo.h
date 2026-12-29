@@ -11,6 +11,10 @@ class GizmoBehavior : public OperationModeBehavior {
     ImGuizmo::MODE gizmoMode{ ImGuizmo::LOCAL };
     bool wasUsing{ false };
 	bool isRotating { false };
+	static inline float rotationSnap = 15.0f;
+	static inline float rotationSnapPrecise = 1.0f;
+	static inline float translationSnap = 1.0f;
+	static inline float translationSnapPrecise = 0.1f;
 
 public:
 	using ChangeCoordinateSystemAction = Action<ActionId::CHANGE_COORDINATE_SYSTEM>;
@@ -173,7 +177,7 @@ public:
 			if (!ImGuizmo::IsUsing())
 				isRotating = ImGuizmo::IsOver(ImGuizmo::ROTATE);
 
-			float snapValue = isRotating ? (precisionSnap ? 1.0f : 15.0f) : (precisionSnap ? 0.1f : 1.0f);
+			float snapValue = isRotating ? (precisionSnap ? rotationSnapPrecise : rotationSnap) : (precisionSnap ? translationSnapPrecise : translationSnap);
 
 			float snap[3] = { snapValue, snapValue, snapValue };
 

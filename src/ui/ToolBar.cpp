@@ -187,7 +187,7 @@ void ToolBar::Render() {
 #if !defined(DEVTOOLS_TARGET_SDK_wars) && !defined(DEVTOOLS_TARGET_SDK_hite)
 	if (ImGui::Button("Kill player"))
 		if (auto* levelInfo = hh::game::GameManager::GetInstance()->GetService<app::level::LevelInfo>())
-			if (auto* player = static_cast<app::player::Player*>(hh::fnd::MessageManager::GetInstance()->GetMessengerByHandle(levelInfo->GetPlayerObject(0))))
+			if (auto* player = static_cast<app::player::Player*>(*levelInfo->GetPlayerObject(0)))
 				if (auto* playerHsm = player->GetComponent<app::player::GOCPlayerHsm>()) {
 					auto& stateDescs = playerHsm->hsm.stateManager->stateDescs;
 					for (int i = 0; i < stateDescs.size(); i++)
