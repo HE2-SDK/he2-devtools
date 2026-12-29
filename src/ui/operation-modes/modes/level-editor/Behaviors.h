@@ -210,3 +210,4 @@ template<> struct DragDropPlacementBehaviorTraits<ui::operation_modes::modes::le
 #include <ui/operation-modes/behaviors/DebugCommentsVisual.h>
 #include <ui/operation-modes/behaviors/ObjectLocationVisual3D.h>
 #include <ui/operation-modes/behaviors/DragDropPlacement.h>
+#include <ui/operation-modes/behaviors/SelectionCollider.h>

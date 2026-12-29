@@ -33,6 +33,7 @@ namespace ui::operation_modes::modes::level_editor {
 		AddBehavior<GroundContextMenuBehavior>();
 		AddBehavior<DebugCommentsVisualBehavior>();
 		AddBehavior<DragDropPlacementBehavior>();
+		AddBehavior<SelectionColliderBehavior>();
 
 		auto* gameManager = GameManager::GetInstance();
 
@@ -83,6 +84,9 @@ namespace ui::operation_modes::modes::level_editor {
 
 			context.UpdatePaths();
 			Dispatch(PathsUpdatedAction{});
+
+			for (auto* obj : selection)
+				GetContext().RespawnActiveObject(obj);
 			break;
 		}
 		case SelectionBehavior<Context>::SelectionChangedAction::id: {
@@ -136,6 +140,7 @@ namespace ui::operation_modes::modes::level_editor {
 				clones.push_back(clone);
 			}
 			GetBehavior<SelectionBehavior<Context>>()->Select(clones);
+			Dispatch(SceneChangedAction{});
 			break;
 		}
 		}

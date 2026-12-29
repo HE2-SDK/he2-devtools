@@ -20,9 +20,16 @@ struct RflDragDropData {
 	const void* obj;
 };
 
+struct RflClipboard {
+    const he2sdk::ucsl::GameInterface::RflSystem::RflClass* rflClass{};
+    csl::ut::MoveArray<uint8_t> data{};
+};
+
+
 class ReflectionEditorBuilder {
 	static inline const char* currentMemberName{};
 	static inline const he2sdk::ucsl::GameInterface::RflSystem::RflClass* currentRflClass{};
+	static inline RflClipboard rflClipboard;
 
 	template<typename T> static float rfl_step(const range_value_t<T>& rangeValue) { return std::fmaxf(rflMinFloatStep, static_cast<float>(rangeValue)); }
 	template<> float rfl_step<RangeVector2>(const range_value_t<RangeVector2>& rangeValue) { return rfl_step<RangeFloat>(rangeValue.x); }
@@ -252,6 +259,21 @@ public:
 			}
 			if (ImGui::Selectable("Open in memory viewer"))
 				new (Desktop::instance->GetAllocator()) MemoryViewer{ Desktop::instance->GetAllocator(), obj.value, rflClass->GetSize() };
+			if (ImGui::Selectable("Copy values")) {
+				rflClipboard.rflClass = rflClass;
+				rflClipboard.data.change_allocator(hh::fnd::MemoryRouter::GetModuleAllocator());
+                rflClipboard.data.clear();
+                rflClipboard.data.reserve(rflClass->GetSize());
+                for (size_t i = 0; i < rflClass->GetSize(); i++)
+                    rflClipboard.data.emplace_back();
+                std::memcpy(rflClipboard.data.begin(), obj.value, rflClass->GetSize());
+			}
+			if (rflClipboard.rflClass == rflClass && rflClipboard.data.size() == rflClass->GetSize()) {
+				if (ImGui::Selectable("Paste values")) {
+					std::memcpy(obj.value, rflClipboard.data.begin(), rflClass->GetSize());
+					edited = true;
+				}
+			}
 			ImGui::EndPopup();
 		}
 		
@@ -306,6 +328,21 @@ public:
 			}
 			if (ImGui::Selectable("Open in memory viewer"))
 				new (Desktop::instance->GetAllocator()) MemoryViewer{ Desktop::instance->GetAllocator(), obj.value, rflClass->GetSize() };
+			if (ImGui::Selectable("Copy values")) {
+				rflClipboard.rflClass = rflClass;
+				rflClipboard.data.change_allocator(hh::fnd::MemoryRouter::GetModuleAllocator());
+                rflClipboard.data.clear();
+                rflClipboard.data.reserve(rflClass->GetSize());
+                for (size_t i = 0; i < rflClass->GetSize(); i++)
+                    rflClipboard.data.emplace_back();
+                std::memcpy(rflClipboard.data.begin(), obj.value, rflClass->GetSize());
+			}
+			if (rflClipboard.rflClass == rflClass && rflClipboard.data.size() == rflClass->GetSize()) {
+				if (ImGui::Selectable("Paste values")) {
+					std::memcpy(obj.value, rflClipboard.data.begin(), rflClass->GetSize());
+					edited = true;
+				}
+			}
 			ImGui::EndPopup();
 		}
 

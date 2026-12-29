@@ -37,6 +37,14 @@ public:
 				if (auto* player = static_cast<app::player::Player*>(hh::fnd::MessageManager::GetInstance()->GetMessengerByHandle(levelInfo->GetPlayerObject(0))))
 					if (auto* playerKine = player->GetComponent<app::player::GOCPlayerKinematicParams>())
 						if (ImGui::Selectable("Teleport player")) {
+							if (auto* playerHsm = player->GetComponent<app::player::GOCPlayerHsm>()) {
+								auto& stateDescs = playerHsm->hsm.stateManager->stateDescs;
+								for (int i = 0; i < stateDescs.size(); i++)
+								if (stateDescs[i] && strcmp(stateDescs[i]->name,"StateStand") == 0) {
+									playerHsm->hsm.ChangeState(i);
+									break;
+								}
+							}
 							playerKine->SetPosition({ pickedLocation.x(), pickedLocation.y(), pickedLocation.z() });
 							if (updater.flags.test(hh::game::GameUpdater::Flags::OBJECT_PAUSE)) {
 								updater.flags.set(hh::game::GameUpdater::Flags::OBJECT_PAUSE, false);
