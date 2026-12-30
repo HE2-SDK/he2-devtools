@@ -252,6 +252,11 @@ void ToolBar::Render() {
 	}
 
 	if (debugCameraActive) {
+		#ifdef DEVTOOLS_TARGET_SDK_wars
+					auto& camCtrl = *((hh::game::FreeCameraController*)&*debugCameraMgr->GetCamera()->controller);
+		#else
+					auto& camCtrl = *((hh::game::DefaultFreeCameraController*)&*debugCameraMgr->GetCamera()->controller)->padController;
+		#endif
 		bool debugCameraLocked{ debugCameraMgr->GetCamera()->IsLocked() };
 		bool tempDebugCameraLocked{ debugCameraLocked };
 
@@ -266,11 +271,6 @@ void ToolBar::Render() {
 		ImGui::SameLine();
 
 		if (showCameraInfo) {
-#ifdef DEVTOOLS_TARGET_SDK_wars
-			auto& camCtrl = *((hh::game::FreeCameraController*)&*debugCameraMgr->GetCamera()->controller);
-#else
-			auto& camCtrl = *((hh::game::DefaultFreeCameraController*)&*debugCameraMgr->GetCamera()->controller)->padController;
-#endif
 			if (ImGui::Begin("Debug camera options")) {
 				Editor("Origin / reset position", camCtrl.unk3.camera.origin);
 				Editor("Position offset", camCtrl.unk3.camera.position);
@@ -288,6 +288,10 @@ void ToolBar::Render() {
 			}
 			ImGui::End();
 		}
+
+		ImGui::SetNextItemWidth(200.0f);
+		ImGui::SliderFloat("Camera Speed", &camCtrl.currentSpeed, 1.0f, 500.0f, "%.3f", ImGuiSliderFlags_Logarithmic);
+		ImGui::SameLine();
 	}
 
 	ImGui::Checkbox("Render debug visuals", &devtools::debug_rendering::DebugRenderer::instance->enabled);
