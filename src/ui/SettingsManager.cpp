@@ -24,6 +24,7 @@ bool SettingsManager::Settings::operator==(const SettingsManager::Settings& othe
 		&& configFlags == other.configFlags
 		&& debugCameraMouseSensitivityX == other.debugCameraMouseSensitivityX
 		&& debugCameraMouseSensitivityY == other.debugCameraMouseSensitivityY
+		&& debugCameraScrollSensitivity == other.debugCameraScrollSensitivity
 		&& rflDefaultFloatStep == other.rflDefaultFloatStep
 		&& rflMinFloatStep == other.rflMinFloatStep
 		&& rflSliderCutOffRange == other.rflSliderCutOffRange
@@ -183,6 +184,7 @@ void SettingsManager::Render() {
 				if (ImGui::BeginTabItem("Camera")) {
 					ImGui::DragFloat("Debug camera mouse horizontal sensitivity", &tempSettings.debugCameraMouseSensitivityX, 0.001f);
 					ImGui::DragFloat("Debug camera mouse vertical sensitivity", &tempSettings.debugCameraMouseSensitivityY, 0.001f);
+					ImGui::DragFloat("Debug camera mouse scroll wheel sensitivity", &tempSettings.debugCameraScrollSensitivity, 0.001f);
 					ImGui::Checkbox("Enable photo mode (L3)", &tempSettings.enablePhotoMode);
 					ImGui::EndTabItem();
 				}
@@ -501,6 +503,7 @@ void SettingsManager::ReadLineFn(ImGuiContext* ctx, ImGuiSettingsHandler* handle
 	if (sscanf_s(line, "ConfigFlags=%u", &u) == 1) { settings.configFlags = u; return; }
 	if (sscanf_s(line, "DebugCameraMouseSensitivityX=%f", &f) == 1) { settings.debugCameraMouseSensitivityX = f; return; }
 	if (sscanf_s(line, "DebugCameraMouseSensitivityY=%f", &f) == 1) { settings.debugCameraMouseSensitivityY = f; return; }
+	if (sscanf_s(line, "DebugCameraScrollSensitivity=%f", &f) == 1) { settings.debugCameraScrollSensitivity = f; return; }
 	if (sscanf_s(line, "DefaultFloatStep=%f", &f) == 1) { settings.rflDefaultFloatStep = f; return; }
 	if (sscanf_s(line, "MinFloatStep=%f", &f) == 1) { settings.rflMinFloatStep = f; return; }
 	if (sscanf_s(line, "SliderCutOffRange=%u", &u) == 1) { settings.rflSliderCutOffRange = u; return; }
@@ -578,6 +581,7 @@ void SettingsManager::WriteAllFn(ImGuiContext* ctx, ImGuiSettingsHandler* handle
 	out_buf->appendf("ConfigFlags=%u\n", settings.configFlags);
 	out_buf->appendf("DebugCameraMouseSensitivityX=%f\n", settings.debugCameraMouseSensitivityX);
 	out_buf->appendf("DebugCameraMouseSensitivityY=%f\n", settings.debugCameraMouseSensitivityY);
+	out_buf->appendf("DebugCameraScrollSensitivity=%f\n", settings.debugCameraScrollSensitivity);
 	out_buf->appendf("DefaultFloatStep=%f\n", settings.rflDefaultFloatStep);
 	out_buf->appendf("MinFloatStep=%f\n", settings.rflMinFloatStep);
 	out_buf->appendf("SliderCutOffRange=%u\n", settings.rflSliderCutOffRange);

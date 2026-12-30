@@ -108,7 +108,6 @@ void AddDevToolsInputBindings(hh::hid::InputMapSettings* inputSettings) {
 	inputSettings->BindAxisMapping("HHFreeCameraMoveVertical", 0x2004eu, -1.0);
 
 	// Speed
-	inputSettings->BindActionMapping("HHFreeCameraSpeedChange", 0x200e1u);
 	inputSettings->BindActionMapping("HHFreeCameraSpeedChange", 0x200e5u);
 
 	// Reset

@@ -236,7 +236,7 @@ void ToolBar::Render() {
 		"Q/E: roll camera\n"
 		"Home/End: change fov\n"
 		"F1: reset camera\n"
-		"LShift/RShift: toggle camera movement speed\n"
+		"Scroll wheel: change camera movement speed\n"
 		"Keypad asterisk: change viewport"
 	);
 	ImGui::SameLine();
@@ -259,6 +259,7 @@ void ToolBar::Render() {
 		#endif
 		bool debugCameraLocked{ debugCameraMgr->GetCamera()->IsLocked() };
 		bool tempDebugCameraLocked{ debugCameraLocked };
+		static float cameraSpeed{ camCtrl.currentSpeed };
 
 		ImGui::Checkbox("Lock debug camera position", &tempDebugCameraLocked);
 		ImGui::SameLine();
@@ -282,7 +283,7 @@ void ToolBar::Render() {
 				Editor("Far clip", camCtrl.unk3.viewport.farClip);
 				Editor("Field of view", camCtrl.unk3.viewport.fov);
 				ImGui::Separator();
-				Editor("Current speed", camCtrl.currentSpeed);
+				Editor("Current speed", cameraSpeed);
 				Editor("Speed options", camCtrl.speedOptions);
 				Editor("Current speed option index", camCtrl.currentSpeedOptionIdx);
 			}
@@ -290,8 +291,14 @@ void ToolBar::Render() {
 		}
 
 		ImGui::SetNextItemWidth(200.0f);
-		ImGui::SliderFloat("Camera Speed", &camCtrl.currentSpeed, 1.0f, 500.0f, "%.3f", ImGuiSliderFlags_Logarithmic);
+		ImGui::SliderFloat("Camera Speed", &cameraSpeed, 1.0f, 1000.0f, "%.3f", ImGuiSliderFlags_Logarithmic);
 		ImGui::SameLine();
+
+		float scroll = ImGui::GetIO().MouseWheel;
+		if (scroll && !ImGui::IsWindowHovered(ImGuiHoveredFlags_AnyWindow)) 
+			cameraSpeed = ImClamp(cameraSpeed * std::expf(SettingsManager::settings.debugCameraScrollSensitivity * scroll), 1.0f, 1000.0f);
+
+		camCtrl.currentSpeed = cameraSpeed;
 	}
 
 	ImGui::Checkbox("Render debug visuals", &devtools::debug_rendering::DebugRenderer::instance->enabled);
