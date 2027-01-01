@@ -25,6 +25,7 @@ class SettingsManager
         ImGuiConfigFlags configFlags{ ImGuiConfigFlags_NavEnableKeyboard };
         float debugCameraMouseSensitivityX{ 0.05f };
         float debugCameraMouseSensitivityY{ 0.05f };
+        float debugCameraScrollSensitivity{ 0.5f };
         float rflDefaultFloatStep{ 0.01f };
         float rflMinFloatStep{ 0.01f };
         unsigned int rflSliderCutOffRange{ 3000 };

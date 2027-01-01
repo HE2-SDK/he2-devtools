@@ -22,7 +22,7 @@ struct RflDragDropData {
 
 struct RflClipboard {
     const he2sdk::ucsl::GameInterface::RflSystem::RflClass* rflClass{};
-    csl::ut::MoveArray<uint8_t> data{};
+    void* obj{};
 };
 
 
@@ -226,68 +226,7 @@ public:
 	}
 
 	static bool Structure(auto& obj, auto f) {
-		ImGui::PushID(obj.value);
-		bool edited{};
-		bool isOpen{ ImGui::TreeNodeEx(currentMemberName, defaultOpen || FilterActive() ? ImGuiTreeNodeFlags_DefaultOpen : ImGuiTreeNodeFlags_None) };
-		const auto* rflClass = (const he2sdk::ucsl::GameInterface::RflSystem::RflClass*)obj.refl.rflClass;
-
-		if (ImGui::BeginDragDropSource()) {
-			RflDragDropData dndData{ rflClass, obj.value };
-			ImGui::SetDragDropPayload("RflData", &dndData, sizeof(dndData));
-			ImGui::EndDragDropSource();
-		}
-
-		if (ImGui::BeginDragDropTarget()) {
-			if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("RflData")) {
-				RflDragDropData& dndData = *static_cast<RflDragDropData*>(payload->Data);
-
-				if (dndData.rflClass == rflClass && dndData.obj != obj.value) {
-					ucsl::reflection::providers::rflclass<he2sdk::ucsl::GameInterface>::Structure refl{ rflClass };
-					ucsl::reflection::accessors::binary<he2sdk::ucsl::GameInterface>::StructureAccessor<decltype(refl)> origAcc{ dndData.obj, refl };
-					ucsl::reflection::algorithms::Copy<he2sdk::ucsl::GameInterface>::process_struct(obj, origAcc);
-					edited = true;
-				}
-			}
-			ImGui::EndDragDropTarget();
-		}
-
-		if (ImGui::BeginPopupContextItem("RFL Operations")) {
-			if (ImGui::Selectable("Reset to default values")) {
-				ucsl::reflection::accessors::binary<he2sdk::ucsl::GameInterface>::destroy(obj.refl, obj.value);
-				ucsl::reflection::accessors::binary<he2sdk::ucsl::GameInterface>::construct(obj.refl, hh::fnd::MemoryRouter::GetModuleAllocator(), obj.value);
-				edited = true;
-			}
-			if (ImGui::Selectable("Open in memory viewer"))
-				new (Desktop::instance->GetAllocator()) MemoryViewer{ Desktop::instance->GetAllocator(), obj.value, rflClass->GetSize() };
-			if (ImGui::Selectable("Copy values")) {
-				rflClipboard.rflClass = rflClass;
-				rflClipboard.data.change_allocator(hh::fnd::MemoryRouter::GetModuleAllocator());
-                rflClipboard.data.clear();
-                rflClipboard.data.reserve(rflClass->GetSize());
-                for (size_t i = 0; i < rflClass->GetSize(); i++)
-                    rflClipboard.data.emplace_back();
-                std::memcpy(rflClipboard.data.begin(), obj.value, rflClass->GetSize());
-			}
-			if (rflClipboard.rflClass == rflClass && rflClipboard.data.size() == rflClass->GetSize()) {
-				if (ImGui::Selectable("Paste values")) {
-					std::memcpy(obj.value, rflClipboard.data.begin(), rflClass->GetSize());
-					edited = true;
-				}
-			}
-			ImGui::EndPopup();
-		}
-		
-		if (isOpen) {
-			ImGui::PushItemWidth(ImGui::GetContentRegionAvail().x * 0.5f);
-			auto* savedRflClass = currentRflClass;
-			currentRflClass = rflClass;
-			edited = f(obj);
-			currentRflClass = savedRflClass;
-			ImGui::PopItemWidth();
-			ImGui::TreePop();
-		}
-		ImGui::PopID();
-		return edited;
+		return Structure(obj, nullptr, f);
 	}
 
 	static bool Structure(auto& obj, const auto& orig, auto f) {
@@ -317,9 +256,11 @@ public:
 		}
 
 		if (ImGui::BeginPopupContextItem("RFL Operations")) {
-			if (orig.has_value() && ImGui::Selectable("Reset to cached values")) {
-				ucsl::reflection::algorithms::Copy<he2sdk::ucsl::GameInterface>::process_struct(obj, orig.value());
-				edited = true;
+			if constexpr (!std::is_same_v<std::decay_t<decltype(orig)>, std::nullptr_t>) {
+				if (orig.has_value() && ImGui::Selectable("Reset to cached values")) {
+					ucsl::reflection::algorithms::Copy<he2sdk::ucsl::GameInterface>::process_struct(obj, orig.value());
+					edited = true;
+				}
 			}
 			if (ImGui::Selectable("Reset to default values")) {
 				ucsl::reflection::accessors::binary<he2sdk::ucsl::GameInterface>::destroy(obj.refl, obj.value);
@@ -329,17 +270,25 @@ public:
 			if (ImGui::Selectable("Open in memory viewer"))
 				new (Desktop::instance->GetAllocator()) MemoryViewer{ Desktop::instance->GetAllocator(), obj.value, rflClass->GetSize() };
 			if (ImGui::Selectable("Copy values")) {
+				if (rflClipboard.obj != nullptr) {
+					ucsl::reflection::providers::rflclass<he2sdk::ucsl::GameInterface>::Structure refl{ rflClipboard.rflClass };
+					ucsl::reflection::accessors::binary<he2sdk::ucsl::GameInterface>::destroy(refl, rflClipboard.obj);
+					hh::fnd::MemoryRouter::GetModuleAllocator()->Free(rflClipboard.obj);
+				}
+				
 				rflClipboard.rflClass = rflClass;
-				rflClipboard.data.change_allocator(hh::fnd::MemoryRouter::GetModuleAllocator());
-                rflClipboard.data.clear();
-                rflClipboard.data.reserve(rflClass->GetSize());
-                for (size_t i = 0; i < rflClass->GetSize(); i++)
-                    rflClipboard.data.emplace_back();
-                std::memcpy(rflClipboard.data.begin(), obj.value, rflClass->GetSize());
+				rflClipboard.obj = hh::fnd::MemoryRouter::GetModuleAllocator()->Alloc(rflClass->GetSize(), rflClass->GetAlignment());
+				
+				ucsl::reflection::providers::rflclass<he2sdk::ucsl::GameInterface>::Structure refl{ rflClass };
+				ucsl::reflection::accessors::binary<he2sdk::ucsl::GameInterface>::construct(refl, hh::fnd::MemoryRouter::GetModuleAllocator(), rflClipboard.obj);
+				ucsl::reflection::accessors::binary<he2sdk::ucsl::GameInterface>::StructureAccessor<decltype(refl)> clipboardAcc{ rflClipboard.obj, refl };
+				ucsl::reflection::algorithms::Copy<he2sdk::ucsl::GameInterface>::process_struct(clipboardAcc, obj);
 			}
-			if (rflClipboard.rflClass == rflClass && rflClipboard.data.size() == rflClass->GetSize()) {
+			if (rflClipboard.rflClass == rflClass) {
 				if (ImGui::Selectable("Paste values")) {
-					std::memcpy(obj.value, rflClipboard.data.begin(), rflClass->GetSize());
+					ucsl::reflection::providers::rflclass<he2sdk::ucsl::GameInterface>::Structure refl{ rflClass };
+					ucsl::reflection::accessors::binary<he2sdk::ucsl::GameInterface>::StructureAccessor<decltype(refl)> clipboardAcc{ rflClipboard.obj, refl };
+					ucsl::reflection::algorithms::Copy<he2sdk::ucsl::GameInterface>::process_struct(obj, clipboardAcc);
 					edited = true;
 				}
 			}
